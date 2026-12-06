@@ -1,0 +1,4 @@
+fastapi==0.165.2
+uvicorn==0.55.0
+openai-agents==0.26.2
+python-dotenv==1.2.4
