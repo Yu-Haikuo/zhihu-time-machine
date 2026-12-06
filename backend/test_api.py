@@ -105,3 +105,19 @@ def test_judgment_failure_is_an_http_error(monkeypatch):
 
     assert response.status_code == 502
     assert response.json() == {"detail": message}
+
+
+def test_shared_card_opens_original_snapshot(monkeypatch, tmp_path):
+    monkeypatch.setattr(main, "SHARES", tmp_path)
+
+    def answer(year):
+        return AnswerCard(
+            year=year, title="原问题", author="答主", summary=f"{year} 年的看法",
+            url=f"https://www.zhihu.com/answer/{year}", time_label="创建",
+        )
+
+    card = TrialCard(question="能跑长途吗？", contrast="沿途多了快充站。",
+                     early=answer(2016), late=answer(2026)).model_dump()
+    key = client.post("/api/shares", json=card).json()["id"]
+    client.post("/api/shares", json={**card, "contrast": "另一组回答。"})
+    assert client.get(f"/api/shares/{key}").json() == card

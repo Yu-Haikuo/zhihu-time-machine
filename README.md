@@ -28,6 +28,21 @@ ZHIHU_CLI_HOME="$PWD/.tools/zhihu-cli" sh ../zhihu-cli/scripts/setup.sh
 
 已有安装也可以设置 `ZHIHU_CLI_PATH` 指向可执行文件。默认先找项目的 `.tools/zhihu-cli/current/zhihu-cli`，再找 PATH。填好密钥后按上方命令启动。
 
+## 扫码阅读
+
+Demo 和试用在各入口共用同一张分享海报。「保存图片」导出的 PNG 含有与预览一致的二维码。二维码通过内置的 [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 在浏览器生成，无需第三方图片服务。
+
+在手机能访问的站点上，扫码会直接打开当前卡片。试用版在打开分享面板时把这张卡片保存到后端的 `.shared-cards/`，持有链接的人可以阅读。访客不会重新触发知乎检索或模型调用。保留这个目录可让链接在服务重启后继续有效。只在浏览器收藏卡片不会创建分享文件。
+
+直接打开 HTML 或使用 `localhost`、`127.0.0.1` 时，手机无法通过这个地址访问电脑。此时海报提示「扫码阅读知乎原答」，二维码指向该卡片的后期原答。试用卡片保存失败时也使用这个入口。
+
+要在同一 Wi-Fi 下扫码阅读完整卡片，可以在可信网络上用电脑的局域网 IP 启动服务。以下命令适用于 Wi-Fi 接口为 `en0` 的 Mac。在电脑浏览器打开终端显示的地址，再打开分享面板。手机也需要能访问该地址。这个服务同时提供试用查询，请只对可信设备开放。
+
+```sh
+LAN_IP=$(ipconfig getifaddr en0)
+.venv/bin/python -m uvicorn backend.main:app --env-file .env --host "${LAN_IP:?请检查 Wi-Fi 接口}" --port 8001
+```
+
 ## 一次查询如何出卡
 
 1. 模型判断输入是否为明确的是非题。通过后，用原问和最多两个关键词组合检索知乎。
