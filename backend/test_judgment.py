@@ -1,5 +1,6 @@
 from unittest import IsolatedAsyncioTestCase
 from unittest.mock import AsyncMock, patch
+from datetime import datetime, timedelta, timezone
 
 from . import judgment
 from .models import Candidate
@@ -24,6 +25,7 @@ class JudgmentTest(IsolatedAsyncioTestCase):
             url="https://www.zhihu.com/question/1/answer/2",
             text="2025 年的案例表明，模型可为研究者检查证明步骤。",
             time_label="发布或更新",
+            created_at=int(datetime.now(timezone.utc).timestamp()),
             votes=0,
         )
         self.pair = judgment._Pair(
@@ -42,6 +44,27 @@ class JudgmentTest(IsolatedAsyncioTestCase):
             result = await judgment.judge_trial("AI 能辅助证明吗？", [self.older], [])
         self.assertEqual(result.status, "insufficient_evidence")
         self.assertIn("候选回答的发布或更新年份少于两个", logs.output[0])
+
+    async def test_missing_or_old_creation_time_cannot_be_recent(self):
+        for timestamp in (None, int((datetime.now(timezone.utc) - timedelta(days=800)).timestamp())):
+            self.newer.created_at = timestamp
+            with patch.object(judgment, "_run", AsyncMock()) as run:
+                result = await judgment.judge_trial("AI 能辅助证明吗？", [self.older, self.newer], [])
+            self.assertEqual(result.status, "insufficient_evidence")
+            self.assertIn("最近两年", result.message)
+            run.assert_not_awaited()
+
+    async def test_model_cannot_select_an_answer_older_than_two_years(self):
+        old_late = self.newer.model_copy(update={
+            "id": "old_late", "created_at": int((datetime.now(timezone.utc) - timedelta(days=800)).timestamp())
+        })
+        pair = self.pair.model_copy(update={"newer_id": old_late.id})
+        selection = judgment._Selection(has_comparable_change=True, pair=pair)
+        with patch.object(judgment, "_run", AsyncMock(return_value=selection)) as run:
+            result = await judgment.judge_trial("AI 能辅助证明吗？", [self.older, old_late, self.newer], [])
+        self.assertEqual(result.status, "insufficient_evidence")
+        self.assertEqual(run.await_count, 1)
+        self.assertEqual(run.await_args.args[2]["recent_answer_ids"], ["new"])
 
     async def test_requires_valid_paragraph_reference_before_summarizing(self):
         pair = self.pair.model_copy(update={"newer_paragraphs": [1, 2]})
@@ -93,7 +116,7 @@ class JudgmentTest(IsolatedAsyncioTestCase):
         self.assertEqual(result.card.late.url, self.newer.url)
 
     async def test_later_creation_year_can_support_pair_without_event_date(self):
-        self.newer.created_year = 2024
+        self.newer.created_year = datetime.now(timezone.utc).year
         self.newer.text = "有案例表明模型可为研究者检查证明步骤。"
         pair = self.pair.model_copy(update={"event_year": None})
         selection = judgment._Selection(has_comparable_change=True, pair=pair)

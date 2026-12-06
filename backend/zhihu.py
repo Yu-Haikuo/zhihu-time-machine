@@ -123,6 +123,7 @@ def _candidate(item: dict) -> Candidate | None:
     return Candidate(
         id=match[2], url=url, title=_plain(item["Title"]), author=item.get("AuthorName") or "",
         text=excerpt, year=year, time_label=time_label, created_year=created_year,
+        created_at=created if created_year is not None else None,
         votes=item.get("VoteUpCount"), comments=item.get("CommentCount"),
     )
 

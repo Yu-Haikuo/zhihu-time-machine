@@ -16,6 +16,7 @@ class Candidate(BaseModel):
     text: str
     time_label: str
     created_year: int | None = None
+    created_at: int | None = None
     votes: int | None = None
     comments: int | None = None
     discussion_size: int | None = None

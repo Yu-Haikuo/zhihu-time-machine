@@ -16,7 +16,7 @@
     padding-bottom: 36px;
     align-items: start;
   }
-  .intro { margin-top: max(24px, calc(var(--stage-center) - 280px)); }
+  .intro { margin-top: max(24px, calc(var(--stage-center) - 320px)); }
   .device-wrap {
     margin-top: max(0px, calc(var(--stage-center) - var(--device-height) * var(--device-zoom, 1) / 2));
   }
@@ -63,7 +63,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 0 0 18px;
+  margin: 0 0 10px;
   min-height: 56px;
   padding: 7px 7px 7px 14px;
   background: #fff;
@@ -96,6 +96,32 @@
   font-weight: 600;
 }
 .trial-form button:hover { background: #0b56bf; }
+.trial-suggestions { margin: 0 0 18px; }
+.trial-suggestions p { margin: 0 0 8px; color: #68798f; font-size: 13px; }
+.trial-suggestion {
+  display: block;
+  width: 100%;
+  min-height: 54px;
+  padding: 7px 10px;
+  border: 1px solid #d6e4f7;
+  border-radius: 14px;
+  color: #496580;
+  background: #fff;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+}
+.trial-suggestion:hover { color: #0c59c6; border-color: #78adff; }
+.trial-suggestion-text { display: inline-block; }
+.trial-suggestion-text.bounce { animation: suggestion-bounce .4s ease-out; }
+@keyframes suggestion-bounce {
+  0% { opacity: 0; transform: translateY(6px); }
+  65% { opacity: 1; transform: translateY(-2px); }
+  100% { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trial-suggestion-text.bounce { animation: none; }
+}
 .trial-content { overflow-wrap: anywhere; }
 .trial-result-note {
   margin: 0;
@@ -256,6 +282,10 @@
       <input name="question" aria-label="你想了解的问题" placeholder="输入一个「是／否」问题" enterkeyhint="search" maxlength="300" required>
       <button type="submit">搜索</button>
     </form>
+    <div class="trial-suggestions" role="group" aria-label="建议的问题">
+      <p>试试这些问题</p>
+      <button class="trial-suggestion" type="button"><span class="trial-suggestion-text">AI是否能代替普通的执行工作？</span></button>
+    </div>
   </div>
   <nav class="scenarios" aria-label="场景入口" id="scenarios"></nav>
 </aside>
@@ -380,7 +410,29 @@ modeSwitch.addEventListener('keydown', event => {
   modeSwitch.querySelector(`[data-mode-option="${next}"]`).focus();
 });
 
+const suggestedQuestions = [
+  'AI是否能代替普通的执行工作？',
+  '新能源汽车是否会取代燃油车？',
+  'AI能否能比人类先证明黎曼猜想？',
+];
+const suggestion = document.querySelector('.trial-suggestion');
+const suggestionText = suggestion.querySelector('.trial-suggestion-text');
+let suggestionIndex = 0;
+setInterval(() => {
+  if (trialInput.hidden || document.hidden || suggestion.matches(':hover, :focus')) return;
+  suggestionIndex = (suggestionIndex + 1) % suggestedQuestions.length;
+  suggestionText.textContent = suggestedQuestions[suggestionIndex];
+  suggestionText.classList.remove('bounce');
+  void suggestionText.offsetWidth;
+  suggestionText.classList.add('bounce');
+}, 4000);
+
 trialField.addEventListener('input', () => trialField.setCustomValidity(''));
+suggestion.addEventListener('click', () => {
+  trialField.value = suggestedQuestions[suggestionIndex];
+  trialField.setCustomValidity('');
+  trialField.focus();
+});
 trialForm.addEventListener('submit', async event => {
   event.preventDefault();
   const question = trialField.value.trim();

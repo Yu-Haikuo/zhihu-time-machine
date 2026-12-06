@@ -87,6 +87,7 @@ def test_historical_search_uses_bounded_date_windows(monkeypatch):
     assert {answer.year for answer in answers} == {2018, 2021, 2024, 2025}
     historical = next(answer for answer in answers if answer.year == 2018)
     assert historical.created_year == 2017
+    assert historical.created_at == int(datetime(2017, 6, 1, tzinfo=zhihu.TZ).timestamp())
     assert historical.time_label == "更新"
 
 
