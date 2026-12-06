@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f3f6fb"><meta name="description" content="知识时光机：让今天的问题，遇见过去的远见。知乎风格手机端交互演示。">
+<title>知识时光机 · 知乎交互原型</title>
+<style>
+:root{--blue:#1772f6;--ink:#172239;--muted:#8993a5;--line:#edf0f4;--phone-w:390px;--green:#23947c}*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:16px;-webkit-font-smoothing:antialiased}button,input,textarea{font:inherit}button,a{-webkit-tap-highlight-color:transparent}button{cursor:pointer;border:0;background:none;color:inherit}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #78adff;outline-offset:3px}a{color:var(--blue);text-decoration:none}button:disabled{cursor:default;opacity:.5}svg{width:22px;height:22px;vertical-align:middle;flex-shrink:0}.topbar{height:86px;max-width:1440px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:0 54px}.brand{display:flex;align-items:center;gap:21px}.zhihu{font-size:30px;letter-spacing:-2px;color:#086bfa;font-weight:600}.brand-line{width:1px;height:21px;background:#d6dce7}.brand-name{font-size:16px;letter-spacing:2px;font-weight:600}.stage{max-width:1120px;min-height:calc(100vh - 118px);margin:auto;display:grid;grid-template-columns:1fr 430px;gap:100px;align-items:center;padding:10px 30px 42px}.intro{max-width:440px;margin-top:-6px}h1{font-size:43px;line-height:1.42;letter-spacing:-1.4px;margin:22px 0 16px;font-weight:650}h1 em{font-style:normal;color:var(--blue)}.device-wrap{position:relative;justify-self:center}.device{height:min(820px,calc(100vh - 132px));min-height:660px;width:var(--phone-w);padding:8px;background:linear-gradient(135deg,#526175,#111923 28%,#1d2632 75%,#667182);border-radius:51px;box-shadow:0 30px 55px -20px #26364f55,0 4px 8px #26364f33,inset 0 0 0 1px #9ba8b7;position:relative}.device:before{content:"";position:absolute;left:-3px;top:145px;width:3px;height:49px;background:#55616f;border-radius:3px 0 0 3px;box-shadow:0 61px #55616f}.device:after{content:"";position:absolute;right:-3px;top:205px;width:3px;height:76px;background:#55616f;border-radius:0 3px 3px 0}.screen{height:100%;border-radius:43px;overflow:hidden;background:#fff;position:relative;isolation:isolate;display:flex;flex-direction:column}.status{height:48px;padding:14px 25px 0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:#fff;position:relative;z-index:5;font-size:14px;color:#17212f;font-weight:650;letter-spacing:.2px}.island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:105px;height:27px;background:#10151c;border-radius:20px}.app{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;overflow:hidden}.app-header{height:49px;display:flex;align-items:center;gap:12px;padding:0 16px;background:#fff;border-bottom:1px solid #f0f2f5;flex-shrink:0;z-index:2}.icon-btn{width:30px;height:34px;display:grid;place-items:center;padding:0;flex-shrink:0}.icon-btn svg{width:22px;height:22px}.header-label{font-size:16px;flex:1;font-weight:550}.header-label small{font-size:11px;color:#95a0b1;font-weight:400;margin-left:5px}.scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;scroll-behavior:smooth}.scroll::-webkit-scrollbar{display:none}.home-indicator{height:22px;background:#fff;flex-shrink:0;position:relative;z-index:6}.home-indicator:after{content:"";position:absolute;height:4px;width:120px;border-radius:4px;background:#18202d;bottom:7px;left:50%;transform:translateX(-50%)}.question-head{padding:19px 20px 17px}.tag-row{display:flex;align-items:center;gap:6px;margin-bottom:11px}.tag{font-size:11px;background:#f1f5fa;color:#70839a;padding:4px 7px;border-radius:4px}.tag.hot{color:#e8853e;background:#fff5e9;display:flex;align-items:center;gap:3px}.tag svg{width:12px;height:12px}h2.question-title{font-size:21px;line-height:1.52;margin:0 0 13px;font-weight:650;letter-spacing:-.45px}.question-stats{font-size:11px;color:#9aa3b1;display:flex;gap:15px}.question-actions{display:flex;gap:9px;margin-top:17px}.small-btn{font-size:12px;border-radius:5px;padding:9px 11px;background:#f4f6f9;color:#7b879a;display:inline-flex;align-items:center;justify-content:center;gap:5px}.small-btn svg{width:14px;height:14px}.small-btn.blue{background:var(--blue);color:white;flex:1}.small-btn.white{background:white;border:1px solid #dfe6ef;flex:1;color:#64778d}.separator{height:8px;background:#f5f6f8}.answer{padding:17px 20px 13px}.answer-top{display:flex;align-items:center;gap:9px;margin-bottom:12px}.avatar{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;font-size:13px;color:#fff;background:linear-gradient(130deg,#a4c6de,#4e7397);font-weight:550}.avatar.dark{background:linear-gradient(140deg,#8396a5,#223a51)}.author{font-size:13px;font-weight:600;line-height:1.5}.author small{display:block;font-size:10px;color:#9ba5b3;font-weight:400}.answer-top .follow{margin-left:auto;font-size:12px;color:var(--blue);padding:6px 0}.answer-text{font-size:15px;line-height:1.85;margin:0;color:#3a4555}.answer-meta{font-size:11px;color:#9ba6b5;display:flex;gap:14px;margin-top:12px;align-items:center}.answer-meta svg{width:13px;height:13px;margin-right:3px}.more-text{color:var(--blue);font-size:13px;display:block;margin:6px 0 0;padding:0}.tm-card{margin:4px 16px 17px;background:linear-gradient(120deg,#f0f6ff,#f6f9ff 70%,#edf4ff);border:1px solid #dceaff;border-radius:12px;overflow:hidden;cursor:pointer;position:relative;text-align:left;display:block;width:calc(100% - 32px);padding:17px 16px 0;transition:.2s}.tm-card:hover{border-color:#95bcff;box-shadow:0 6px 20px #2473ed0d}.tm-card-top{display:flex;align-items:center;gap:7px;color:#3275d0;font-size:12px;font-weight:550}.tm-card-top svg{width:17px;height:17px}.card-title{font-size:17px;line-height:1.5;color:#1e3a61;font-weight:650;letter-spacing:-.45px;margin:13px 0 13px;max-width:240px;position:relative;z-index:1}.time-art{position:absolute;right:-13px;top:35px;width:125px;height:125px;opacity:.65;color:#87b4ff;transform:rotate(-14deg)}.time-art svg{width:100%;height:100%}.card-footer{border-top:1px solid #dce8f9;display:flex;align-items:center;padding:11px 0;font-size:13px;color:#3f7bce;justify-content:space-between}.card-footer svg{width:15px;height:15px}.demo-inline{font-size:9px;color:#a2b2ca;letter-spacing:.3px}.after-card{padding:0 20px 25px;color:#9aa7b9;font-size:11px;text-align:center}.bottom-action{display:flex;align-items:center;justify-content:space-between;padding:9px 16px;border-top:1px solid var(--line);background:#fff;gap:12px;flex-shrink:0;min-height:52px}.vote{font-size:12px;color:#2679eb;background:#edf5ff;display:flex;align-items:center;gap:4px;padding:9px 11px;border-radius:5px}.vote.active{background:var(--blue);color:#fff}.vote svg{width:13px;height:13px}.action-item{padding:3px;display:flex;align-items:center;gap:4px;font-size:11px;color:#8592a5}.action-item svg{width:19px;height:19px}.action-item.active{color:#e0a238}.home-tabs{display:flex;justify-content:space-between;align-items:center;padding:5px 18px;flex-shrink:0;gap:15px}.home-tabs button{color:#7d8696;font-size:15px;padding:3px 0;position:relative}.home-tabs button.active{color:#182330;font-weight:650;font-size:18px}.home-tabs button.active:after{content:"";width:20px;height:3px;background:var(--blue);border-radius:4px;position:absolute;bottom:-5px;left:50%;transform:translateX(-50%)}.home-tabs .icon-btn{width:20px}.search-bar{margin:7px 16px 8px;display:flex;align-items:center;background:#f3f5f8;border-radius:8px;padding:8px 11px;color:#a0a9b7;font-size:13px;gap:7px}.search-bar svg{width:16px;height:16px}.search-bar span{margin-left:auto;color:var(--blue);font-size:12px;border-left:1px solid #d6dce5;padding-left:10px}.feed-item{padding:16px 20px 13px;border-bottom:7px solid #f5f6f8}.feed-title{font-size:17px;line-height:1.55;font-weight:600;padding:0;display:block;text-align:left;margin-bottom:10px}.feed-summary{font-size:14px;line-height:1.7;color:#5b6574;margin:0}.feed-author{font-size:11px;color:#8894a5;display:flex;align-items:center;gap:5px;margin-bottom:7px}.feed-author .avatar{height:20px;width:20px;font-size:9px}.feed-meta{font-size:10px;color:#a0a9b6;display:flex;justify-content:space-between;margin-top:10px}.feed-item .tm-card{margin:12px 0 0;width:100%}.home-feature{padding:15px 16px;border-bottom:7px solid #f5f6f8}.home-feature .tm-card{margin:0;width:100%}.bottom-nav{display:flex;align-items:center;justify-content:space-around;height:55px;border-top:1px solid var(--line);flex-shrink:0;background:#fff}.bottom-nav button{font-size:10px;color:#8f99a7;display:flex;align-items:center;flex-direction:column;gap:4px}.bottom-nav svg{height:20px;width:20px}.bottom-nav .active{color:var(--blue)}.hot-strip{display:flex;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}.hot-strip button{padding:7px 12px;border-radius:5px;background:#f3f5f8;color:#7a8799;font-size:11px}.hot-strip button.active{color:#2b78e7;background:#edf4ff}.rank{font-size:20px;color:#b5bfcd;font-style:italic;font-weight:600;width:var(--rank-width);flex-shrink:0}.rank.top{color:#e57a47}.hot-info{flex:1}.hot-info h3{font-size:16px;line-height:1.5;margin:0 0 8px;font-weight:550}.hot-info small{font-size:10px;color:#a4adba}.hot-inline svg{width:18px;height:18px}.search-header{display:flex;align-items:center;padding:7px 13px;gap:10px;flex-shrink:0}.search-form{display:flex;flex:1;min-width:0;gap:8px;align-items:center}.search-input-wrap{display:flex;align-items:center;gap:6px;background:#f2f5f8;border-radius:7px;padding:8px 10px;flex:1;min-width:0}.search-input-wrap svg{height:16px;width:16px;color:#9aa5b5}.search-input-wrap input{width:100%;font-size:13px;background:none;border:0;outline:none;color:#28384f}.search-form>button{color:var(--blue);font-size:13px;padding:0}.search-filters{display:flex;justify-content:space-around;font-size:13px;padding:11px 5px;border-bottom:1px solid var(--line);color:#8f99a8}.search-filters button{font-size:13px}.search-filters .active{color:#1d2b40;font-weight:650}.search-intro{font-size:11px;color:#9ca8ba;padding:14px 20px 0}.detail-top{background:linear-gradient(155deg,#edf4ff,#f8fbff 65%,#fff);padding:22px 21px 20px;position:relative;overflow:hidden}.detail-top h2{font-size:26px;line-height:1.45;margin:0 0 13px;letter-spacing:-.6px;position:relative;z-index:1;font-weight:650;max-width:290px}.detail-top .time-art{top:35px;right:-25px;opacity:.35;width:150px;height:150px}.detail-sub{font-size:12px;color:#9ba8ba;margin:10px 0 0}.time-line{padding:22px 20px 5px 42px;position:relative}.time-line:before{content:"";position:absolute;left:25px;top:36px;bottom:30px;width:1px;background:linear-gradient(#b5ccea,#d5e1f1)}.time-node{position:relative;margin-bottom:24px}.time-node:before{content:"";position:absolute;left:-21px;top:5px;width:7px;height:7px;border:2px solid #a9c5e8;border-radius:50%;background:white}.time-node.now:before{border-color:#377df0;background:#377df0;box-shadow:0 0 0 3px #e8f0ff}.node-year{font-size:12px;color:#7492b5;margin-bottom:9px}.node-year b{font-size:19px;color:#356aac;letter-spacing:.5px;margin-right:7px}.quote-block{border-radius:8px;background:#f6f8fc;padding:14px 14px 12px;position:relative}.quote-source{display:flex;align-items:center;gap:6px;font-size:10px;color:#93a1b7;margin-top:13px}.quote-source .avatar{width:22px;height:22px;font-size:9px}.node-body{font-size:15px;line-height:1.8;margin:0;color:#536277}.evidence-pills{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.evidence-pills a{font-size:10px;border:1px solid #e3e9f3;background:#f9fbfe;padding:5px 6px;border-radius:4px;color:#728aa8}.detail-footer{display:flex;gap:10px;padding:9px 16px;background:#fff;border-top:1px solid #edf1f6;flex-shrink:0}.primary{background:var(--blue);color:#fff;font-size:13px;font-weight:550;display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 15px;border-radius:7px;flex:1}.primary svg{height:16px;width:16px}.secondary{border:1px solid #e0e7f1;color:#6f82a0;padding:10px 12px;border-radius:7px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:12px}.secondary svg{height:16px;width:16px}.secondary.active{color:#d8a440;background:#fffaf0}.overlay{position:absolute;inset:0;background:#16233e62;z-index:15;display:flex;align-items:flex-end;animation:fade .18s}.sheet{width:100%;max-height:96%;overflow-y:auto;background:#f6f8fc;border-radius:20px 20px 0 0;padding:9px 18px 18px;scrollbar-width:none;animation:slideUp .25s}.sheet-handle{width:34px;height:4px;background:#d3dbe8;border-radius:4px;margin:0 auto 14px}.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}.sheet-head h3{font-size:16px;margin:0;font-weight:600}.sheet-head button svg{height:19px;width:19px;color:#98a4b6}.share-poster{background:white;border-radius:11px;overflow:hidden;box-shadow:0 5px 18px #2438550a}.poster-hero{background:linear-gradient(140deg,#e8f2ff,#f4f8ff);padding:22px 22px 17px;position:relative;overflow:hidden}.poster-brand{color:#367edc;font-size:12px;display:flex;align-items:center;gap:5px}.poster-brand svg{width:16px;height:16px}.poster-title{font-size:24px;line-height:1.5;letter-spacing:-.5px;margin:17px 0 13px;position:relative;z-index:1}.poster-years{display:flex;align-items:center;gap:12px;color:#86a1c5;font-size:11px}.poster-years b{font-size:23px;color:#4d80c5;font-weight:550}.poster-line{height:1px;background:#bfd4ef;flex:1}.poster-body{padding:18px 22px;font-size:15px;line-height:1.8;color:#50617a}.poster-body p{margin:0 0 10px}.poster-conclusion{font-size:11px;color:#2b997c;background:#edf7f3;padding:7px 8px;border-radius:4px}.poster-bottom{display:flex;justify-content:space-between;align-items:center;padding:12px 22px;border-top:1px solid #edf2f8;color:#9baabe;font-size:10px}.poster-bottom .zhihu{font-size:23px}.share-options{display:flex;justify-content:space-around;gap:15px;margin:18px 0 13px}.share-options button{font-size:11px;color:#8390a6;display:flex;flex-direction:column;align-items:center;gap:7px}.share-icon{width:43px;height:43px;border:1px solid #e5ebf4;border-radius:50%;background:white;display:grid;place-items:center;color:#7299ce}.share-icon.green{color:#4aa974}.share-icon svg{width:20px;height:20px}.sheet-cancel{width:100%;background:#fff;color:#8997ac;font-size:13px;padding:12px;border-radius:8px}.share-notice{font-size:10px;text-align:center;line-height:1.7;color:#a4aec0;margin:0 0 12px}.link-box{padding:12px;background:#edf3ff;color:#6286bd;font-size:11px;line-height:1.6;word-break:break-all;border-radius:6px;margin-bottom:12px}.toast{position:absolute;z-index:30;left:50%;bottom:80px;transform:translateX(-50%);background:#25354deb;color:#fff;padding:11px 15px;border-radius:8px;font-size:12px;width:max-content;max-width:90%;box-shadow:0 5px 20px #14254722;animation:fade .2s;text-align:center;line-height:1.6}.comments{padding:0 3px}.comment{padding:13px 0;border-bottom:1px solid #e8eef6;display:flex;gap:9px}.comment .avatar{width:25px;height:25px;font-size:10px}.comment-content{flex:1;font-size:12px;color:#657991;line-height:1.8}.comment-content b{display:block;font-size:11px;color:#9ba8ba;font-weight:400}.comment-form{display:flex;gap:7px;margin-top:17px}.comment-form input{min-width:0;flex:1;background:white;border:1px solid #e0e8f3;border-radius:7px;padding:10px;font-size:12px}.comment-form button{color:#fff;background:var(--blue);font-size:12px;border-radius:6px;padding:0 13px}.empty-state{padding:48px 23px;text-align:center;color:#94a4ba;font-size:13px;line-height:1.9}.empty-state svg{width:35px;height:35px;color:#aec6e6;margin-bottom:15px}.shared-banner{padding:11px 20px;background:#f5f8ff;font-size:11px;color:#7c96b8;display:flex;justify-content:space-between;align-items:center}.shared-banner button{color:var(--blue);font-size:11px}.liked-count{color:#889bb6;font-size:11px;margin-left:auto}.search-match{color:#3281ee}.hidden{display:none!important}@keyframes fade{from{opacity:0}to{opacity:1}}@keyframes slideUp{from{transform:translateY(25px);opacity:.5}to{transform:translateY(0);opacity:1}}@media(min-width:1450px){.stage{gap:150px;max-width:1200px}.intro{margin-left:30px}}@media(max-width:950px){.topbar{padding:0 30px}.stage{gap:35px;padding-left:30px;padding-right:30px}.intro h1{font-size:34px}.device{--phone-w:374px}}@media(max-width:760px){body{background:#eef3fa}.topbar{height:60px;padding:0 21px}.brand{gap:13px}.zhihu{font-size:25px}.brand-name{font-size:13px;letter-spacing:1px}.stage{display:block;min-height:0;padding:8px 14px 40px}.device-wrap{width:max-content;margin:auto}.device{width:390px;height:800px;min-height:0;max-height:calc(100dvh - 105px)}}@media(max-width:430px){.topbar{height:50px}.stage{padding:5px 0 0}.device{width:100%;height:calc(100dvh - 97px);max-height:none;border-radius:0;padding:0;background:#fff;box-shadow:none;min-height:500px}.screen{border-radius:0}.device:after,.device:before,.status{display:none}.home-indicator{height:17px}.question-head{padding-top:17px}.device-wrap{width:100%}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+@media (min-width: 761px) {
+  .stage {
+    --stage-center: calc((100dvh - 86px - 36px) / 2);
+    --device-height: 800px;
+    min-height: calc(100dvh - 86px);
+    padding-top: 0;
+    padding-bottom: 36px;
+    align-items: start;
+  }
+  .intro { margin-top: max(24px, calc(var(--stage-center) - 280px)); }
+  .device-wrap {
+    margin-top: max(0px, calc(var(--stage-center) - var(--device-height) * var(--device-zoom, 1) / 2));
+  }
+  .device { height: var(--device-height); min-height: 0; zoom: var(--device-zoom, 1); }
+}
+@media(min-width:761px) and (max-height:800px){.intro h1{font-size:36px;margin:17px 0 12px}}
+
+.mode-switch {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  width: 214px;
+  padding: 4px;
+  background: #e8eff9;
+  border: 1px solid #dfe8f5;
+  border-radius: 24px;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.mode-switch::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 4px auto 4px 4px;
+  width: calc(50% - 4px);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 1px 5px #284c7d24;
+  transition: transform .24s ease;
+}
+.mode-switch[data-mode="trial"]::before { transform: translateX(100%); }
+.mode-switch button {
+  min-height: 36px;
+  padding: 0;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 650;
+  color: #566981;
+}
+.mode-switch button[aria-pressed="true"] { color: #0c59c6; }
+.trial-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  min-height: 56px;
+  padding: 7px 7px 7px 14px;
+  background: #fff;
+  border: 1px solid #d6e4f7;
+  border-radius: 14px;
+  box-shadow: 0 4px 18px #286be708;
+}
+.trial-form:focus-within {
+  border-color: #78adff;
+  box-shadow: 0 0 0 3px #1772f61a;
+}
+.trial-form svg { width: 19px; height: 19px; color: #607997; }
+.trial-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+}
+.trial-form input:focus-visible { outline: none; }
+.trial-form input::placeholder { color: #68798f; }
+.trial-form button {
+  flex-shrink: 0;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #0c64de;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+.trial-form button:hover { background: #0b56bf; }
+.trial-result .question-title { overflow-wrap: anywhere; }
+.trial-result-note {
+  margin: 0;
+  color: #586b83;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.scenarios {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  max-width: 368px;
+}
+.scenario-item {
+  max-width: 100%;
+  background: #e8edf5;
+  border: 1px solid #e0e7f1;
+  border-radius: 26px;
+}
+.scenario-item:has([aria-expanded="true"]) {
+  width: 100%;
+  background: #fff;
+  border-color: #d7e5fa;
+  border-radius: 21px;
+  box-shadow: 0 4px 18px #286be708;
+}
+.scenario {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 17px 9px 11px;
+  border-radius: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  transition: background-color .2s;
+}
+.scenario:focus-visible { outline-offset: -3px; }
+.scenario:hover { background: #dfe8f6; }
+.scenario[aria-expanded="true"] { color: #0c59c6; }
+.scenario[aria-expanded="true"]:hover { background: #f1f6ff; }
+.scenario-icon {
+  width: 26px;
+  height: 26px;
+  border: 1px solid #76849a;
+  color: #54677f;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.scenario-icon svg { width: 14px; height: 14px; }
+.scenario-icon .scenario-symbol { display: none; }
+.scenario[aria-expanded="true"] .scenario-icon {
+  background: #1469e5;
+  border-color: #1469e5;
+  color: white;
+}
+.scenario[aria-expanded="true"] .scenario-plus { display: none; }
+.scenario[aria-expanded="true"] .scenario-symbol { display: block; }
+.scenario-description {
+  margin: 0;
+  padding: 0 17px 14px 47px;
+  color: #455872;
+  font-size: 16px;
+  line-height: 1.6;
+}
+@media (min-width: 761px) and (max-width: 950px) {
+  .stage { grid-template-columns: minmax(0, 1fr) max-content; }
+}
+@media (max-width: 760px) {
+  .intro { max-width: 390px; margin: 0 auto 22px; }
+  .intro h1 { font-size: clamp(25px, 6vw, 34px); margin: 8px 0 14px; }
+  .mode-switch { margin-bottom: 12px; }
+  .scenarios { max-width: none; gap: 7px; }
+  .scenario-description { font-size: 15px; }
+}
+@media (max-width: 430px) {
+  .intro { padding: 0 20px; }
+}
+.tm-card .time-art {
+  top: 11px;
+  right: -8px;
+  width: 96px;
+  height: 96px;
+}
+.hot-item {
+  --rank-width: 17px;
+  --rank-gap: 12px;
+  display: grid;
+  grid-template-columns: var(--rank-width) minmax(0, 1fr);
+  column-gap: var(--rank-gap);
+  padding: 0 17px;
+  border-bottom: 1px solid #f1f3f6;
+}
+.hot-row {
+  grid-column: 1 / -1;
+  display: flex;
+  padding: 15px 0;
+  gap: var(--rank-gap);
+  text-align: left;
+}
+.hot-inline {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 13px;
+  padding: 12px;
+  border: 1px solid #e4edff;
+  border-radius: 8px;
+  background: #f1f6ff;
+  color: #4f7fc1;
+  font-size: 12px;
+  text-align: left;
+}
+.hot-inline span { flex: 1; }
+
+.status-icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.status-icons svg {
+  display: block;
+  width: auto;
+  height: 14px;
+}
+.home-feed > .feed-item:first-child { padding-top: 11px; }
+.history-question { margin: 0 0 9px; font-size: 16px; line-height: 1.55; }
+.poster-credit { margin: 0 0 12px; font-size: 11px; color: #7587a0; }
+.evidence-pills svg { width: 10px; height: 10px; }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="brand"><span class="zhihu">知乎</span><i class="brand-line"></i><span class="brand-name">知识时光机</span></div></header>
+<main class="stage">
+<aside class="intro">
+  <div class="mode-switch" role="group" aria-label="使用模式" data-mode="demo">
+    <button type="button" data-mode-option="demo" aria-pressed="true">Demo</button>
+    <button type="button" data-mode-option="trial" aria-pressed="false">试用</button>
+  </div>
+  <h1>让今天的问题，<br>遇见<em>过去的远见。</em></h1>
+  <div id="trial-input" hidden>
+    <form class="trial-form" id="trial-form" role="search" aria-label="试用知识时光机">
+      <span id="trial-search-icon" aria-hidden="true"></span>
+      <input name="question" aria-label="你想了解的问题" placeholder="输入你想了解的问题" enterkeyhint="search" required>
+      <button type="submit">搜索</button>
+    </form>
+  </div>
+  <nav class="scenarios" aria-label="场景入口" id="scenarios"></nav>
+</aside>
+<section class="device-wrap" aria-label="手机端交互演示"><div class="device"><div class="screen"><div class="status"><span>9:41</span><div class="island"></div><div class="status-icons" aria-hidden="true">
+  <svg viewBox="0 0 18 14" fill="currentColor">
+    <rect x="0.6" y="8.7" width="3.2" height="4" rx="1"/>
+    <rect x="5.1" y="6.4" width="3.2" height="6.3" rx="1"/>
+    <rect x="9.6" y="4" width="3.2" height="8.7" rx="1"/>
+    <rect x="14.1" y="1.5" width="3.2" height="11.2" rx="1" opacity="0.38"/>
+  </svg>
+  <svg viewBox="0 0 17 14" fill="currentColor">
+    <path d="M0.6 4.3a12.2 12.2 0 0 1 15.8 0l-1.45 1.55a10.1 10.1 0 0 0-12.9 0z"/>
+    <path d="M3.5 7.35a7.6 7.6 0 0 1 10 0l-1.48 1.58a5.4 5.4 0 0 0-7.04 0z"/>
+    <path d="M6.35 10.45a3.35 3.35 0 0 1 4.3 0L8.76 12.5a.35.35 0 0 1-.52 0z"/>
+  </svg>
+  <svg viewBox="0 0 27 14" fill="currentColor">
+    <rect x="0.8" y="1.6" width="23.2" height="10.8" rx="3.4" fill="none" stroke="currentColor" stroke-width="1" opacity="0.48"/>
+    <rect x="2.45" y="3.25" width="18.1" height="7.5" rx="1.9"/>
+    <path d="M25.3 5.05c1 .18 1.45.94 1.45 1.95s-.45 1.77-1.45 1.95z" opacity="0.48"/>
+  </svg>
+</div></div><div id="app" class="app"></div><div class="home-indicator"></div></div></div></section>
+</main>
+<script>
+'use strict';
+const icons={back:'<path d="m14 5-7 7 7 7"/>',chevron:'<path d="m9 5 7 7-7 7"/>',down:'<path d="m6 9 6 6 6-6"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/>',clock:'<path d="M3 10a9 9 0 1 1 1.8 7.4M3 4v6h6m3-3v5l3 2"/>',home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/>',fire:'<path d="M12 3c1 5-4 5-2 9 2-1 3-3 3-5 6 4 8 11 2 14-5 2-11-1-11-6 0-4 5-7 8-12Z"/>',question:'<path d="M4 4h16v13H9l-5 4Z"/><path d="M9.7 8a2.5 2.5 0 1 1 4.1 2c-1.3.8-1.8 1.3-1.8 2.5M12 15h.01"/>',share:'<path d="M12 15V3m-4 4 4-4 4 4M6 11H4v10h16V11h-2"/>',bookmark:'<path d="M6 3h12v18l-6-4-6 4Z"/>',star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9Z"/>',comment:'<path d="M21 11a9 9 0 0 1-9 9H4l-2 2V11a9 9 0 0 1 19 0Z"/>',up:'<path d="m5 15 7-9 7 9Z" fill="currentColor" stroke="none"/>',plus:'<path d="M12 5v14M5 12h14"/>',bell:'<path d="M6 9a6 6 0 0 1 12 0v6l2 3H4l2-3Zm4 12h4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/>',compass:'<circle cx="12" cy="12" r="9"/><path d="m16 8-3 5-5 3 3-5Z"/>',check:'<path d="m5 12 4 4L19 6"/>',spark:'<path d="m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2Z"/>',external:'<path d="M14 3h7v7m0-7L10 14M10 4H3v17h17v-7"/>',close:'<path d="m6 6 12 12M6 18 18 6"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',link:'<path d="m10 14 4-4M8 16l-2 2a4.2 4.2 0 0 1-6-6l5-5a4.2 4.2 0 0 1 6 0m2 1 2-2a4.2 4.2 0 0 1 6 6l-5 5a4.2 4.2 0 0 1-6 0" transform="translate(1 0)"/>',wechat:'<path d="M14 14c-1 .4-2 .6-3 .6-1.1 0-2.3-.2-3.2-.6l-3.2 1 .8-2.8A6 6 0 0 1 2 7.5C2 3.9 5.8 1 10.5 1S19 3.9 19 7.5c0 .6-.1 1.2-.3 1.7"/><path d="M22 14.5c0 2-1 3.7-2.7 4.7L20 22l-3-1.1-2 .2c-3.9 0-7-2.7-7-6s3.1-6 7-6 7 2.2 7 5.4Z"/><path d="M7 6h.01M13 6h.01m-1 7h.01m6 0h.01"/>',code:'<path d="m8 6-6 6 6 6m8-12 6 6-6 6m-3-15-2 18"/>',edit:'<path d="m15 4 5 5M4 15 17 2l5 5L9 20l-7 2Z"/>',book:'<path d="M12 5C8 2 4 3 2 4v16c4-2 7-1 10 1 3-2 6-3 10-1V4c-2-1-6-2-10 1Zm0 0v16"/>',globe:'<circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>'};
+function icon(name,extra=''){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${icons[name]||icons.spark}</svg>`}
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const clockArt=()=>`<div class="time-art" aria-hidden="true"><svg viewBox="0 0 140 140" fill="none"><circle cx="70" cy="70" r="49" stroke="currentColor" stroke-width=".8"/><circle cx="70" cy="70" r="38" stroke="currentColor" stroke-width=".5" stroke-dasharray="2 5"/><path d="M70 44v28l17 12M25 57l-6 5-3-7M104 29l6-3 2 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 91c-6-12 18-33 54-47s70-16 75-4-18 33-54 47S12 103 7 91Z" stroke="currentColor" stroke-width="1"/><circle cx="104" cy="39" r="4" fill="#a5c6fb"/><circle cx="70" cy="70" r="3" fill="currentColor"/><path d="M15 26v8m-4-4h8m95 78v8m-4-4h8" stroke="currentColor" stroke-width="1.5"/></svg></div>`;
+const entries = [
+  {id: 'home', label: '首页推荐', icon: 'home', description: '刷到黎曼猜想的新进展时，首页会推荐一条相关的早期观点。'},
+  {id: 'hot', label: '热榜页面', icon: 'fire', description: '从热榜上的黎曼猜想话题，进入数学家与 Claude 协作的讨论。'},
+  {id: 'question', label: '问题详情', icon: 'question', description: '在回答下打开时光机卡片，对照早期观点与 2026 年的形式化证明。'},
+  {id: 'search', label: '搜索结果', icon: 'search', description: '搜索黎曼猜想、Claude 或数学证明，也能找到同一张历史观点卡片。'},
+];
+const entryPages = new Set(entries.map(({id}) => id));
+const sample = {
+  topic: '黎曼猜想',
+  title: 'AI 能证明黎曼猜想吗？',
+  pastYear: '2018',
+  currentYear: '2026',
+  historyQuestion: 'AI 能否超越人类数学家，率先证明黎曼猜想？',
+  historySummary: '仅依靠深度学习还难以取代数学家。解决重大数学难题，可能需要机器学习、自动推理与数学研究的共同协作。',
+  author: 'Yuhang Liu',
+  authorTitle: '数学博士',
+  historyAnswerUrl: 'https://www.zhihu.com/question/39911621/answer/357758200',
+  currentQuestion: '如何看待数学家与 Claude 合作给出黎曼猜想的形式化证明？',
+  result: '数学家 Levent Alpöge 与 Claude 合作给出了黎曼猜想的 Lean 形式化证明。',
+  verification: 'Lean FRO 和 Mathlib Initiative 随后确认，形式化陈述与 Mathlib 中的黎曼猜想一致，证明通过了多个独立检查器的验证。',
+  currentAnswerUrl: 'https://www.zhihu.com/question/2107239235015263538/answer/2107251143378202643',
+};
+const featuredAnswer = {
+  author: '纸上推演',
+  text: '这次合作展示了 AI 可以怎样参与前沿数学研究。数学家和 Claude 一起探索证明思路，再用 Lean 核验推导。同行可以独立检查这份证明，也可以在它的基础上继续研究相关问题。',
+  meta: '328 赞同 · 26 评论',
+};
+const sampleId = 'riemann-hypothesis';
+const sampleMatches = /黎曼|Claude|数学|形式化证明|Riemann|深度学习|自动推理/i;
+const app=document.getElementById('app');let entry='question',page='question',stack=[],query=sample.topic,expanded=false,overlay=null,toastTimer;
+const modeSwitch = document.querySelector('.mode-switch');
+const trialInput = document.getElementById('trial-input');
+const trialForm = document.getElementById('trial-form');
+const trialField = trialForm.elements.namedItem('question');
+let mode = 'demo';
+let trialQuestion = '';
+const modeViews = {};
+document.getElementById('trial-search-icon').innerHTML = icon('search');
+
+function setMode(next) {
+  if (next === mode) return;
+  modeViews[mode] = {entry, page, stack, query, expanded, scrollTop: app.querySelector('.scroll')?.scrollTop ?? 0};
+  const view = modeViews[next] ?? {entry: 'question', page: 'question', stack: [], query: sample.topic, expanded: false, scrollTop: 0};
+  ({entry, page, stack, query, expanded} = view);
+  mode = next;
+  overlay = null;
+  modeSwitch.dataset.mode = mode;
+  for (const button of modeSwitch.querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', button.dataset.modeOption === mode);
+  }
+  trialInput.hidden = mode !== 'trial';
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  render();
+  app.querySelector('.scroll')?.scrollTo({top: view.scrollTop, behavior: 'instant'});
+}
+
+let modeGesture;
+let modeSwiped = false;
+modeSwitch.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  modeSwiped = false;
+  modeGesture = {id: event.pointerId, x: event.clientX, y: event.clientY};
+});
+modeSwitch.addEventListener('pointerup', event => {
+  if (modeGesture?.id !== event.pointerId) return;
+  const dx = event.clientX - modeGesture.x;
+  const dy = event.clientY - modeGesture.y;
+  modeGesture = null;
+  if (Math.abs(dx) < 24 || Math.abs(dx) <= Math.abs(dy)) return;
+  modeSwiped = true;
+  setMode(dx > 0 ? 'trial' : 'demo');
+});
+modeSwitch.addEventListener('pointercancel', () => { modeGesture = null; });
+modeSwitch.addEventListener('click', event => {
+  const button = event.target.closest('[data-mode-option]');
+  if (button && (!modeSwiped || event.detail === 0)) setMode(button.dataset.modeOption);
+  modeSwiped = false;
+});
+modeSwitch.addEventListener('keydown', event => {
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  event.preventDefault();
+  const next = event.key === 'ArrowLeft' ? 'demo' : 'trial';
+  setMode(next);
+  modeSwitch.querySelector(`[data-mode-option="${next}"]`).focus();
+});
+
+trialField.addEventListener('input', () => trialField.setCustomValidity(''));
+trialForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const question = trialField.value.trim();
+  if (!question) {
+    trialField.setCustomValidity('请输入你想了解的问题');
+    trialField.reportValidity();
+    return;
+  }
+  trialQuestion = question;
+  switchEntry('question');
+  document.getElementById('trial-result-title').focus();
+});
+
+let saved={};try{saved=JSON.parse(localStorage.getItem('ktm-saved')||'{}')}catch(e){}let voted=false,followed=false,comments=[{name:'认真思考的知友',text:'早期讨论就把给出答案和给出可检验的证明分开了。'},{name:'小满',text:'想知道 Lean 是怎么检查这份证明的。'}];
+function track(name){try{let events=JSON.parse(sessionStorage.getItem('ktm-events')||'[]');events.push({event:name,time:new Date().toISOString(),entry,type:sampleId});sessionStorage.setItem('ktm-events',JSON.stringify(events.slice(-100)))}catch(e){}}
+const scenarios = document.getElementById('scenarios');
+scenarios.innerHTML = entries.map(({id, label, icon: symbol, description}) => `
+  <div class="scenario-item">
+    <button type="button" data-entry="${id}" class="scenario" aria-controls="description-${id}">
+      <span class="scenario-icon">
+        ${icon('plus', 'class="scenario-plus"')}
+        ${icon(symbol, 'class="scenario-symbol"')}
+      </span>
+      ${label}
+    </button>
+    <p class="scenario-description" id="description-${id}" hidden>${description}</p>
+  </div>
+`).join('');
+
+function updateShell() {
+  const activePage = entryPages.has(page)
+    ? page
+    : (stack.findLast(view => entryPages.has(view.page))?.page ?? entry);
+  scenarios.querySelectorAll('.scenario').forEach(button => {
+    const selected = button.dataset.entry === activePage;
+    button.setAttribute('aria-expanded', selected);
+    document.getElementById(button.getAttribute('aria-controls')).hidden = !selected;
+  });
+}
+function switchEntry(next){entry=next;page=mode==='trial'&&next==='question'&&trialQuestion?'trial-question':next;stack=[];overlay=null;expanded=false;history.replaceState(null,'',location.pathname+location.search);render();track('entry_switch')}
+function navigate(next){const scroll=app.querySelector('.scroll');stack.push({page,y:scroll?.scrollTop||0});page=next;overlay=null;render();track(next+'_view')}
+function goBack(){if(overlay){closeSheet();return}const prev=stack.pop();if(!prev){switchEntry('home');return}page=prev.page;render();if(prev)app.querySelector('.scroll')?.scrollTo(0,prev.y);if(page!=='detail'&&page!=='shared')history.replaceState(null,'',location.pathname+location.search)}
+function header(label,mode='back'){return `<header class="app-header"><button class="icon-btn" data-action="${mode==='back'?'back':'search'}" aria-label="${mode==='back'?'返回':'搜索'}">${icon(mode==='back'?'back':'search')}</button><div class="header-label">${label}</div><button class="icon-btn" data-action="share" aria-label="分享">${icon('share')}</button></header>`}
+function bottomNav(){return `<nav class="bottom-nav" aria-label="主导航"><button class="active" data-entry="home">${icon('home')}首页</button><button data-action="discover">${icon('compass')}发现</button><button data-action="messages">${icon('bell')}消息</button><button data-action="mine">${icon('user')}我的</button></nav>`}
+function homeHeader(selected){return `<nav class="home-tabs"><button data-action="unavailable-tab">关注</button><button class="${selected==='home'?'active':''}" data-entry="home">推荐</button><button class="${selected==='hot'?'active':''}" data-entry="hot">热榜</button><button data-action="unavailable-tab">想法</button><button class="icon-btn" data-action="search" aria-label="搜索">${icon('search')}</button></nav><button class="search-bar" data-action="search">${icon('search')}${sample.topic}<span>搜索</span></button>`}
+function tmCard() {
+  const s = sample;
+  return `<button class="tm-card" data-action="detail" aria-label="查看时光机详情：${esc(s.title)}"><div class="tm-card-top">${icon('clock')}知识时光机</div>${clockArt()}<div class="card-title">${s.title}</div><div class="card-footer"><span>回到 ${s.pastYear}，看看当年的思考</span>${icon('chevron')}</div></button>`;
+}
+function trialQuestionPage() {
+  return `
+    <header class="app-header">
+      <button class="icon-btn" data-action="back" aria-label="返回">${icon('back')}</button>
+      <div class="header-label">问题详情</div>
+    </header>
+    <div class="scroll trial-result">
+      <section class="question-head">
+        <h2 class="question-title" id="trial-result-title" tabindex="-1">${esc(trialQuestion)}</h2>
+        <p class="trial-result-note">搜索服务待接入，以下为卡片示例。</p>
+      </section>
+      ${tmCard()}
+    </div>`;
+}
+function answerFooter(){return `<div class="bottom-action"><button class="vote ${voted?'active':''}" data-action="vote" aria-pressed="${voted}">${icon('up')}赞同 ${voted?'329':'328'}</button><button class="action-item" data-action="comments">${icon('comment')}26</button><button class="action-item ${saved[sampleId]?'active':''}" data-action="save" aria-label="${saved[sampleId]?'取消收藏':'收藏'}">${icon('star')}</button><button class="action-item" data-action="share" aria-label="分享">${icon('share')}</button></div>`}
+function questionPage(){const s=sample;return `${header('问题详情')}<div class="scroll" id="question-scroll"><section class="question-head"><div class="tag-row"><span class="tag hot">${icon('fire')}热榜 · 科技</span><span class="tag">人工智能</span><span class="tag">数学</span></div><h2 class="question-title">${s.currentQuestion}</h2><div class="question-stats"><span>1,286 人关注</span><span>268 万次浏览</span></div><div class="question-actions"><button class="small-btn white" data-action="write">${icon('edit')}写回答</button><button class="small-btn blue" data-action="follow">${icon(followed?'check':'plus')}${followed?'已关注问题':'关注问题'}</button></div></section><div class="separator"></div><article class="answer"><div class="answer-top"><div class="avatar dark">${featuredAnswer.author.slice(0,1)}</div><div class="author">${featuredAnswer.author}<small>示例答主</small></div><button class="follow" data-action="follow-author">+ 关注</button></div><p class="answer-text">${featuredAnswer.text}${expanded?`<br><br>${s.verification}`:''}</p><button class="more-text" data-action="expand">${expanded?'收起回答':'展开阅读全文'}</button><div class="answer-meta"><span>${icon('up')}328 赞同</span><span>26 条评论</span><span class="liked-count">示例回答</span></div></article>${tmCard()}<div class="separator"></div><article class="answer"><div class="answer-top"><div class="avatar">知</div><div class="author">知行之间<small>关注技术与人的关系 · 示例答主</small></div></div><p class="answer-text">形式化证明让验证工具逐步检查推导。读懂这份证明的思路，则是另一个值得讨论的问题。</p><div class="answer-meta">128 赞同 · 12 条评论</div></article></div>${answerFooter()}`}
+function feedItem(title,name,desc,{meta = '216 赞同 · 38 评论', showTimeMachine = false} = {}){return `<article class="feed-item"><button class="feed-title" data-action="question">${title}</button><div class="feed-author"><span class="avatar">${name.slice(0,1)}</span>${name} · 示例内容</div><p class="feed-summary">${desc}</p><div class="feed-meta"><span>${meta}</span><button data-action="hide-feed" aria-label="减少此类内容">×</button></div>${showTimeMachine ? tmCard() : ''}</article>`}
+function homePage(){return `${homeHeader('home')}<div class="scroll home-feed">
+  ${feedItem(sample.currentQuestion,featuredAnswer.author,featuredAnswer.text,{meta: featuredAnswer.meta, showTimeMachine: true})}
+  ${feedItem('有哪些你用了很久，才发现的高效学习方法？','小满同学','把“我知道了”变成“我能说清楚”，往往就是学习真正开始的地方。',{meta: '192 赞同 · 17 评论'})}
+  ${feedItem('下班后总觉得很累，怎么坚持运动？','知行之间','我后来把运动安排在体力还够的时候。工作日挑两天午休出去快走，周末有空就去游泳。这个节奏对我来说刚好，工作忙一点也能坚持。',{meta: '86 赞同 · 23 评论'})}
+</div>${bottomNav()}`}
+const hotTitles=[sample.currentQuestion,'你最近发现了哪些值得长期坚持的小习惯？','为什么越来越多人重新开始阅读纸质书？','普通人如何判断一项新技术的长期价值？','有哪些城市适合慢下来生活一段时间？'];
+function hotPage(){return `${homeHeader('hot')}<div class="hot-strip"><button class="active" data-hot-filter="all">全站热榜</button><button data-hot-filter="tech">科技</button><button data-hot-filter="life">生活</button><button data-hot-filter="knowledge">知识</button></div><div class="scroll" id="hot-list">${hotRows('all')}</div>${bottomNav()}`}
+function hotRows(filter) {
+  const inds = filter === 'tech' ? [0,3] : filter === 'life' ? [1,4] : filter === 'knowledge' ? [2,3] : [0,1,2,3,4];
+  return inds.map((i, idx) => {
+    const row = `<span class="rank ${idx < 3 ? 'top' : ''}">${idx + 1}</span>
+      <div class="hot-info"><h3>${hotTitles[i]}</h3><small>${[628,492,367,286,213][i]} 万热度${i === 0 ? ' · 热议中' : ''}</small></div>`;
+    const content = i === 0
+      ? `<button class="hot-row" data-action="question">${row}</button>
+        <button class="hot-inline" data-action="detail">${icon('clock')}<span>这个热点，${sample.pastYear} 年就有人思考过</span>${icon('chevron')}</button>`
+      : `<div class="hot-row">${row}</div>`;
+    return `<article class="hot-item">${content}</article>`;
+  }).join('') + `<p class="after-card" style="padding-top:18px">演示热榜 · 非实时排名</p>`;
+}
+function searchPage(){const match=sampleMatches.test(query);return `<div class="search-header"><button class="icon-btn" data-action="back" aria-label="返回">${icon('back')}</button><form class="search-form" id="search-form"><label class="search-input-wrap">${icon('search')}<input aria-label="搜索内容" value="${esc(query)}" placeholder="搜索你感兴趣的问题"></label><button type="submit">搜索</button></form></div><nav class="search-filters"><button class="active" data-search-filter="all">综合</button><button data-search-filter="question">问题</button><button data-search-filter="answer">回答</button><button data-search-filter="time">最新</button></nav><div class="scroll" id="search-results">${match?`<div class="search-intro">与“${esc(query)}”相关的演示结果</div><div class="home-feature" id="search-tm">${tmCard()}</div>${feedItem(sample.currentQuestion,featuredAnswer.author,featuredAnswer.text,{meta: featuredAnswer.meta})}${feedItem('什么是形式化证明？它如何检查数学推导？','知行之间','Lean 等证明助手会逐步检查推导，每一步都要有可验证的依据。')}`:`<div class="empty-state">${icon('search')}<br>暂未收录这个主题的演示内容<br><span style="font-size:11px">试试搜索「黎曼猜想」或「Claude」</span></div>`}</div>${bottomNav()}`}
+function detailPage(shared=false){const s=sample;return `${header('知识时光机')} ${shared?`<div class="shared-banner">你正在查看朋友分享的内容<button data-action="question">去看今天的讨论</button></div>`:''}<div class="scroll" id="detail-scroll"><section class="detail-top">${clockArt()}<h2>${s.title}</h2><p class="detail-sub">关联热点：${s.topic}的形式化证明</p></section><div class="time-line"><section class="time-node"><div class="node-year"><b>${s.pastYear}</b></div><div class="quote-block"><h3 class="history-question">${s.historyQuestion}</h3><p class="node-body">${s.historySummary}</p><div class="quote-source"><span class="avatar dark">Y</span>参考 ${s.author}（${s.authorTitle}）</div></div><div class="evidence-pills"><a href="${s.historyAnswerUrl}" target="_blank" rel="noopener noreferrer">知乎原答 ${icon('chevron')}</a></div></section><section class="time-node now"><div class="node-year"><b>${s.currentYear}</b></div><p class="node-body">${s.result}</p><div class="evidence-pills"><a href="${s.currentAnswerUrl}" target="_blank" rel="noopener noreferrer">知乎原答 ${icon('chevron')}</a></div></section></div><p class="after-card" style="padding-top:20px">过去的思考，今天的回响。</p></div><footer class="detail-footer"><button class="secondary ${saved[sampleId]?'active':''}" data-action="save" aria-label="${saved[sampleId]?'取消收藏':'收藏'}">${icon('bookmark')}${saved[sampleId]?'已收藏':'收藏'}</button><button class="primary" data-action="share">${icon('share')}分享这段时光</button></footer>`}
+function collectionPage(){return `${header('我的时光收藏')}<div class="scroll">${saved[sampleId]?`<button class="feed-item" style="width:100%;text-align:left" data-action="detail"><h3 style="font-size:17px;line-height:1.65">${sample.title}</h3><span style="font-size:11px;color:#98a6ba">${sample.pastYear} — ${sample.currentYear} · 已收藏</span></button>`:`<div class="empty-state">${icon('bookmark')}<br>把值得再读的思考留在这里<br><span style="font-size:11px">在预测详情中点击「收藏」</span></div>`}</div>${bottomNav()}`}
+function render(){updateShell();app.innerHTML=page==='trial-question'?trialQuestionPage():page==='question'?questionPage():page==='home'?homePage():page==='hot'?hotPage():page==='search'?searchPage():page==='detail'||page==='shared'?detailPage(page==='shared'):collectionPage();if(overlay)renderSheet()}
+function showToast(message){app.querySelector('.toast')?.remove();const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=message;app.appendChild(t);clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.remove(),2700)}
+function toggleSave(){saved[sampleId]=!saved[sampleId];try{localStorage.setItem('ktm-saved',JSON.stringify(saved))}catch(e){}const pos=app.querySelector('.scroll')?.scrollTop||0;render();app.querySelector('.scroll')?.scrollTo(0,pos);showToast(saved[sampleId]?'已收藏到「我的时光收藏」':'已取消收藏');track(saved[sampleId]?'save':'unsave')}
+function shareUrl(){const u=new URL(location.href);u.hash='/shared/'+sampleId;return u.href}
+function sharePoster(){return `<div class="share-poster"><div class="poster-hero"><div class="poster-brand">${icon('clock')}知识时光机</div>${clockArt()}<h3 class="poster-title">${sample.title}</h3><div class="poster-years"><b>${sample.pastYear}</b><span class="poster-line"></span><b>${sample.currentYear}</b></div></div><div class="poster-body"><p>${sample.historySummary}</p><div class="poster-credit">观点整理 · 参考 ${sample.author}（${sample.authorTitle}）</div><div class="poster-conclusion">${sample.result}</div></div><div class="poster-bottom"><span class="zhihu">知乎</span><span>让今天的问题，遇见过去的远见。</span></div></div>`}
+function openSheet(kind){overlay=kind;renderSheet();track(kind+'_open')}
+function closeSheet(){overlay=null;app.querySelector('.overlay')?.remove()}
+function renderSheet(){app.querySelector('.overlay')?.remove();const root=document.createElement('div');root.className='overlay';root.dataset.action='dismiss-sheet';root.innerHTML=`<section class="sheet" role="dialog" aria-modal="true" aria-label="${overlay==='share'?'分享卡片':'评论'}"><div class="sheet-handle"></div><div class="sheet-head"><h3>${overlay==='share'?'分享这段时光':'一起聊聊这段思考'}</h3><button data-action="close-sheet" aria-label="关闭">${icon('close')}</button></div>${overlay==='share'?`${sharePoster()}<div class="share-options"><button data-action="copy-wechat"><span class="share-icon green">${icon('wechat')}</span>微信分享</button><button data-action="download"><span class="share-icon">${icon('download')}</span>保存图片</button><button data-action="copy"><span class="share-icon">${icon('link')}</span>复制链接</button><button data-action="shared-preview"><span class="share-icon">${icon('globe')}</span>访客预览</button></div><div id="link-feedback"></div><button class="sheet-cancel" data-action="close-sheet">取消</button>`:`<div class="comments">${comments.map(c=>`<div class="comment"><div class="avatar">${esc(c.name.slice(0,1))}</div><div class="comment-content"><b>${esc(c.name)}</b>${esc(c.text)}</div></div>`).join('')}</div><form class="comment-form" id="comment-form"><input aria-label="评论内容" placeholder="写下你的想法…" maxlength="200" required><button type="submit">发送</button></form><p class="share-notice" style="margin-top:13px">演示评论仅保留在当前页面，不会发布到知乎</p>`}</section>`;app.appendChild(root);root.querySelector('button')?.focus()}
+async function copyLink(wechat=false){const url=shareUrl();let copied=false;try{await navigator.clipboard.writeText(url);copied=true}catch(e){}const feedback=document.getElementById('link-feedback');if(feedback)feedback.innerHTML=`<div class="link-box">${esc(url)}</div>`;showToast(copied?(wechat?'链接已复制，可粘贴到微信分享':'分享链接已复制'):'请选中链接后复制');track('share_link_copy')}
+function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function wrapCanvas(ctx,text,x,y,width,lineHeight){let line='';for(const char of text){if(ctx.measureText(line+char).width>width){ctx.fillText(line,x,y);line=char;y+=lineHeight}else line+=char}if(line)ctx.fillText(line,x,y);return y+lineHeight}
+async function downloadPoster(){await document.fonts.ready;const canvas=document.createElement('canvas');canvas.width=780;canvas.height=1100;const c=canvas.getContext('2d');c.fillStyle='#eff4fc';c.fillRect(0,0,780,1100);roundRect(c,36,36,708,1028,24);c.fillStyle='#fff';c.fill();c.save();roundRect(c,36,36,708,1028,24);c.clip();const g=c.createLinearGradient(36,36,700,430);g.addColorStop(0,'#e3efff');g.addColorStop(1,'#f6faff');c.fillStyle=g;c.fillRect(36,36,708,420);c.strokeStyle='#b7d0f4';c.lineWidth=2;c.beginPath();c.arc(664,220,110,0,Math.PI*2);c.stroke();c.beginPath();c.moveTo(664,156);c.lineTo(664,220);c.lineTo(708,249);c.stroke();c.fillStyle='#367cda';c.font='500 27px -apple-system, "PingFang SC", sans-serif';c.fillText('◷  知识时光机',80,98);c.fillStyle='#1f385c';c.font='600 48px -apple-system, "PingFang SC", sans-serif';wrapCanvas(c,sample.title,80,180,580,73);c.fillStyle='#5484c8';c.font='500 41px -apple-system, "PingFang SC", sans-serif';c.fillText(sample.pastYear,80,383);c.fillText(sample.currentYear,594,383);c.strokeStyle='#bed2ed';c.beginPath();c.moveTo(222,368);c.lineTo(560,368);c.stroke();c.fillStyle='#526781';c.font='400 33px -apple-system, "PingFang SC", sans-serif';const y=wrapCanvas(c,sample.historySummary,80,510,620,50);c.fillStyle='#7587a0';c.font='400 23px -apple-system, "PingFang SC", sans-serif';c.fillText(`观点整理 · 参考 ${sample.author}（${sample.authorTitle}）`,80,y);const resultTop=y+23;c.fillStyle='#eef8f4';roundRect(c,80,resultTop,620,88,9);c.fill();c.fillStyle='#31927b';c.font='500 25px -apple-system, "PingFang SC", sans-serif';wrapCanvas(c,sample.result,102,resultTop+34,576,32);c.strokeStyle='#e9eff7';c.beginPath();c.moveTo(80,925);c.lineTo(700,925);c.stroke();c.fillStyle='#1772f6';c.font='500 45px -apple-system, "PingFang SC", sans-serif';c.fillText('知乎',80,994);c.fillStyle='#8c9eb6';c.font='400 20px -apple-system, "PingFang SC", sans-serif';c.fillText('让今天的问题，遇见过去的远见。',342,986);c.restore();const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob){showToast('图片生成失败，请重试');return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`知识时光机-${sample.topic}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);showToast('分享图片已生成');track('poster_download')}
+function scrollPreserve(action){const y=app.querySelector('.scroll')?.scrollTop||0;action();render();app.querySelector('.scroll')?.scrollTo(0,y)}
+document.addEventListener('click',event=>{const button=event.target.closest('button,[data-action]');if(!button)return;if(button.dataset.entry){switchEntry(button.dataset.entry);return}if(button.dataset.hotFilter){document.querySelectorAll('[data-hot-filter]').forEach(e=>e.classList.toggle('active',e===button));document.getElementById('hot-list').innerHTML=hotRows(button.dataset.hotFilter);return}if(button.dataset.searchFilter){document.querySelectorAll('[data-search-filter]').forEach(e=>e.classList.toggle('active',e===button));const tm=document.getElementById('search-tm');if(tm)tm.classList.toggle('hidden',button.dataset.searchFilter==='answer'||button.dataset.searchFilter==='question');showToast(button.dataset.searchFilter==='time'?'已按示例发布时间展示':'已切换结果类型');return}const action=button.dataset.action;switch(action){case 'question':navigate('question');break;case 'detail':navigate('detail');track('recommendation_click');break;case 'back':goBack();break;case 'expand':scrollPreserve(()=>expanded=!expanded);break;case 'save':toggleSave();break;case 'vote':scrollPreserve(()=>voted=!voted);showToast(voted?'已赞同':'已取消赞同');break;case 'follow':scrollPreserve(()=>followed=!followed);showToast(followed?'已关注这个问题':'已取消关注');break;case 'follow-author':button.textContent=button.textContent.includes('+')?'已关注':'+ 关注';break;case 'share':openSheet('share');break;case 'close-sheet':closeSheet();break;case 'dismiss-sheet':if(event.target===button)closeSheet();break;case 'copy':copyLink();break;case 'copy-wechat':copyLink(true);break;case 'download':downloadPoster();break;case 'shared-preview':closeSheet();navigate('shared');history.replaceState(null,'','#/shared/'+sampleId);break;case 'comments':openSheet('comments');break;case 'search':navigate('search');app.querySelector('input')?.focus();break;case 'mine':overlay=null;navigate('collection');break;case 'discover':switchEntry('hot');showToast('从热榜发现正在发生的讨论');break;case 'unavailable-tab':showToast('当前为演示账号，试试推荐或热榜');break;case 'messages':showToast('暂无新消息');break;case 'write':showToast('本原型聚焦阅读与发现，暂未开放写回答');break;case 'hide-feed':button.closest('.feed-item')?.remove();showToast('已减少此类内容');break;}});
+document.addEventListener('submit',event=>{if(event.target.id==='search-form'){event.preventDefault();query=event.target.querySelector('input').value.trim();render();track('search_submit')}if(event.target.id==='comment-form'){event.preventDefault();const input=event.target.querySelector('input'),text=input.value.trim();if(text){comments.push({name:'我',text});renderSheet();showToast('评论已添加，仅当前演示可见')}}});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeSheet()});
+function readRoute(){if(location.hash==='#/shared/'+sampleId||location.hash==='#/shared/foreseen'){page='shared';entry='question';stack=[];render();track('shared_visit')}}
+function fitDevice(){document.documentElement.style.setProperty('--device-zoom',Math.min(1,Math.max(.55,(window.innerHeight-126)/800)).toFixed(3))}window.addEventListener('resize',fitDevice);fitDevice();window.addEventListener('hashchange',readRoute);render();readRoute();
+</script>
+</body></html>
