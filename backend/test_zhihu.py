@@ -68,19 +68,24 @@ def test_historical_search_uses_bounded_date_windows(monkeypatch):
         if args[:2] == ("http", "request"):
             params = parse_qs(urlsplit(args[3]).query)
             calls.append(params)
-            return {"Items": [row(3, 2018), row(2, 2024)]}
+            return {"Items": [row(3, 2018), row(4, 2021), row(2, 2024)]}
         return {"Items": []}
 
     monkeypatch.setattr(zhihu, "_call", call)
     answers, _ = asyncio.run(zhihu.search(["新能源车能取代燃油车吗？"]))
     start = int(datetime(2016, 1, 1, tzinfo=zhihu.TZ).timestamp())
     end = int(datetime(2019, 1, 1, tzinfo=zhihu.TZ).timestamp()) - 1
-    assert [params["Query"] for params in calls] == [["新能源车能取代燃油车吗？"]] * 2
+    start_middle = int(datetime(2019, 1, 1, tzinfo=zhihu.TZ).timestamp())
+    start_recent = int(datetime(2023, 1, 1, tzinfo=zhihu.TZ).timestamp())
+    end_recent = int(datetime(2025, 1, 1, tzinfo=zhihu.TZ).timestamp()) - 1
+    assert [params["Query"] for params in calls] == [["新能源车能取代燃油车吗？"]] * 4
     assert [params["SortBy"][0] for params in calls] == [
         f"EditTime:asc:(,{start - 1})", f"EditTime:asc:({start},{end})",
+        f"EditTime:asc:({start_middle},{start_recent - 1})",
+        f"EditTime:asc:({start_recent},{end_recent})",
     ]
-    assert {answer.year for answer in answers} == {2018, 2024, 2025}
-    historical = answers[-1]
+    assert {answer.year for answer in answers} == {2018, 2021, 2024, 2025}
+    historical = next(answer for answer in answers if answer.year == 2018)
     assert historical.created_year == 2017
     assert historical.time_label == "更新"
 
@@ -128,4 +133,5 @@ def test_one_second_between_searches_including_historical(monkeypatch):
         ("history", "新能源车能取代燃油车吗？"), ("wait", 1),
         ("history", "新能源车取代燃油车"), ("wait", 1),
         ("history", "新能源车取代燃油车"),
+        ("wait", 1), ("history", "新能源车取代燃油车"),
     ]

@@ -145,18 +145,16 @@ async def search(queries: list[str]) -> tuple[list[Candidate], list[str]]:
             if answer := _candidate(item):
                 candidates.setdefault(answer.id, answer)
 
-    # Search older versions within actual date bounds. Expand the date window if needed.
+    # Search each period to include both early and intermediate answers.
     latest = max((answer.year for answer in candidates.values()), default=datetime.now(TZ).year)
     historical_query = queries[1] if len(queries) > 1 else queries[0]
     historical_searches = [
         (queries[0], (None, latest - 10)),
         (historical_query, (latest - 9, latest - 7)),
-        (historical_query, (latest - 6, latest - 1)),
+        (historical_query, (latest - 6, latest - 3)),
+        (historical_query, (latest - 2, latest - 1)),
     ]
-    found_older = False
-    for index, (query, window) in enumerate(historical_searches):
-        if index == 2 and found_older:
-            break
+    for query, window in historical_searches:
         await asyncio.sleep(1)
         page = await _search_zhihu(query, years=window)
         if page is None:
@@ -167,7 +165,6 @@ async def search(queries: list[str]) -> tuple[list[Candidate], list[str]]:
         for item in page["Items"]:
             if (answer := _candidate(item)) and (since or 0) <= answer.year <= through and answer.id not in candidates:
                 candidates[answer.id] = answer
-                found_older = True
 
     answers = list(candidates.values())
     log.info("知乎回答候选去重后共 %d 条，发布或更新年份：%s", len(answers), sorted({a.year for a in answers}))
