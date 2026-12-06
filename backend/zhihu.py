@@ -15,7 +15,7 @@ from .models import Candidate
 LOCAL_CLI = Path(__file__).resolve().parents[1] / ".tools/zhihu-cli/current/zhihu-cli"
 TZ = timezone(timedelta(hours=8))
 ANSWER = re.compile(r"(?:/question/(\d+))?/answer/(\d+)/?")
-log = logging.getLogger(__name__)
+log = logging.getLogger("uvicorn.error")
 
 
 class ZhihuError(RuntimeError):
@@ -57,6 +57,19 @@ async def _optional(*args: str) -> dict:
         return {"Items": []}
 
 
+async def _search_zhihu(query: str, index: int, required: bool) -> dict:
+    try:
+        result = await _call("search", "zhihu", "--query", query, "--count", "10")
+        count = sum(_candidate(item) is not None for item in result["Items"])
+        log.info("知乎站内搜索 %d 成功，返回 %d 条结果，其中 %d 条可作为回答候选", index, len(result["Items"]), count)
+        return result
+    except ZhihuError as exc:
+        log.warning("知乎站内搜索 %d 失败：%s", index, exc)
+        if required:
+            raise
+        return {"Items": []}
+
+
 def _plain(value: str) -> str:
     return html.unescape(re.sub(r"</?em>", "", value)).strip()
 
@@ -85,37 +98,18 @@ def _qid(answer: Candidate) -> str | None:
 async def search(queries: list[str]) -> tuple[list[Candidate], list[str]]:
     queries = list(dict.fromkeys(queries))[:3]
     candidates: dict[str, Candidate] = {}
-    # The original query is required. Expansion, date windows and popularity are supplemental.
-    first = await _call("search", "zhihu", "--query", queries[0], "--count", "10")
+    # The original query is required. Expansion and popularity are supplemental.
+    first = await _search_zhihu(queries[0], 1, required=True)
     extra = await asyncio.gather(*(
-        _optional("search", "zhihu", "--query", q, "--count", "10") for q in queries[1:]
+        _search_zhihu(q, index, required=False) for index, q in enumerate(queries[1:], start=2)
     ))
     for page in [first, *extra]:
         for item in page["Items"]:
             if answer := _candidate(item):
                 candidates.setdefault(answer.id, answer)
 
-    # Community search cannot filter by date. Use publication windows on the same host.
-    years = sorted({a.year for a in candidates.values()})
-    split = years[(len(years) - 1) // 2] if years else datetime.now(TZ).year - 1
-    split = min(split, datetime.now(TZ).year - 1)
-    boundary = int(datetime(split + 1, 1, 1, tzinfo=TZ).timestamp())
-    windows = await asyncio.gather(*(
-        _optional("search", "global", "--query", queries[0], "--count", "10",
-                  "--filter", f'host=="www.zhihu.com" AND publish_time{op}{boundary}')
-        for op in ("<", ">=")
-    ))
-    older_ids = set()
-    for recent, page in enumerate(windows):
-        for item in page["Items"]:
-            if answer := _candidate(item):
-                saved = candidates.setdefault(answer.id, answer)
-                if not recent:
-                    older_ids.add(answer.id)
-                elif saved.year > split and answer.id not in older_ids:
-                    saved.published_after_year = split
-
     answers = list(candidates.values())
+    log.info("知乎回答候选去重后共 %d 条，发布或更新年份：%s", len(answers), sorted({a.year for a in answers}))
     if len({a.year for a in answers}) < 2:
         return answers, []
     # Short /answer/<id> links have no question ID. Their discussion size stays unknown.

@@ -161,6 +161,7 @@ async def judge_trial(
         card=None,
     )
     if len({answer.year for answer in answers}) < 2:
+        logging.getLogger("uvicorn.error").info("未生成卡片：候选回答的发布或更新年份少于两个")
         return insufficient
 
     selection = await _run(
@@ -173,9 +174,11 @@ async def judge_trial(
         },
     )
     if not selection.has_comparable_change:
+        logging.getLogger("uvicorn.error").info("未生成卡片：模型未找到符合条件的跨时间对照")
         return insufficient
     pair = selection.pair
     if pair is None:
+        logging.getLogger("uvicorn.error").info("未生成卡片：候选对照缺少早期判断依据或后期新增信息")
         return TrialResponse(
             status="low_value",
             message="这次没有找到既能解释当年的判断依据，又能说明今天多知道了什么的一组知乎回答。",
@@ -186,6 +189,7 @@ async def judge_trial(
     older = by_id.get(pair.older_id)
     newer = by_id.get(pair.newer_id)
     if older is None or newer is None or older.year >= newer.year:
+        logging.getLogger("uvicorn.error").info("未生成卡片：选中回答不存在或年份顺序不符合条件")
         return insufficient
     older_evidence = pair.older_evidence.strip()
     newer_evidence = pair.newer_evidence.strip()
@@ -197,6 +201,7 @@ async def judge_trial(
         and pair.older_reasoning.strip()
         and pair.newer_gain.strip()
     ):
+        logging.getLogger("uvicorn.error").info("未生成卡片：选中回答的证据与摘要不符，或判断依据为空")
         return insufficient
 
     event_year = None
@@ -207,6 +212,7 @@ async def judge_trial(
             or not older.year < event_year <= newer.year
             or re.search(rf"(?<![0-9]){event_year}(?:\s*年|[-/]\d{{1,2}}\b)", newer_evidence) is None
         ):
+            logging.getLogger("uvicorn.error").info("未生成卡片：较晚回答缺少符合条件的时间依据")
             return insufficient
 
     logging.getLogger("uvicorn.error").debug(

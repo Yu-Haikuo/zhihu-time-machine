@@ -37,6 +37,12 @@ class JudgmentTest(IsolatedAsyncioTestCase):
             hot_topic=None,
         )
 
+    async def test_logs_when_candidates_have_only_one_year(self):
+        with self.assertLogs("uvicorn.error", level="INFO") as logs:
+            result = await judgment.judge_trial("AI 能辅助证明吗？", [self.older], [])
+        self.assertEqual(result.status, "insufficient_evidence")
+        self.assertIn("候选回答的发布或更新年份少于两个", logs.output[0])
+
     async def test_requires_exact_quote_before_summarizing(self):
         pair = self.pair.model_copy(update={"newer_evidence": "2025 年，模型独立完成证明。"})
         selection = judgment._Selection(has_comparable_change=True, pair=pair)
