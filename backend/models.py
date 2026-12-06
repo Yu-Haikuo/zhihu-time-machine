@@ -15,7 +15,7 @@ class Candidate(BaseModel):
     url: str
     text: str
     time_label: str
-    published_after_year: int | None = None
+    created_year: int | None = None
     votes: int | None = None
     comments: int | None = None
     discussion_size: int | None = None
@@ -28,6 +28,8 @@ class AnswerCard(BaseModel):
     url: str
     summary: str
     time_label: str
+    votes: int | None = None
+    comments: int | None = None
 
 
 class TrialCard(BaseModel):

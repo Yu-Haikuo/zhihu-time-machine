@@ -29,8 +29,8 @@ class JudgmentTest(IsolatedAsyncioTestCase):
         self.pair = judgment._Pair(
             older_id=self.older.id,
             newer_id=self.newer.id,
-            older_evidence=self.older.text,
-            newer_evidence=self.newer.text,
+            older_paragraphs=[1],
+            newer_paragraphs=[1],
             older_reasoning="当时模型只能处理训练过的题型。",
             newer_gain="后来的案例表明模型能检查步骤。",
             event_year=2025,
@@ -43,8 +43,8 @@ class JudgmentTest(IsolatedAsyncioTestCase):
         self.assertEqual(result.status, "insufficient_evidence")
         self.assertIn("候选回答的发布或更新年份少于两个", logs.output[0])
 
-    async def test_requires_exact_quote_before_summarizing(self):
-        pair = self.pair.model_copy(update={"newer_evidence": "2025 年，模型独立完成证明。"})
+    async def test_requires_valid_paragraph_reference_before_summarizing(self):
+        pair = self.pair.model_copy(update={"newer_paragraphs": [1, 2]})
         selection = judgment._Selection(has_comparable_change=True, pair=pair)
         with patch.object(judgment, "_run", AsyncMock(return_value=selection)) as run:
             result = await judgment.judge_trial("AI 能辅助证明吗？", [self.older, self.newer], [])
@@ -63,7 +63,8 @@ class JudgmentTest(IsolatedAsyncioTestCase):
         self.assertEqual(run.await_count, 1)
 
     async def test_later_edit_alone_does_not_establish_sequence(self):
-        pair = self.pair.model_copy(update={"event_year": None})
+        self.newer.text += "\n\n模型也能帮助检查步骤。"
+        pair = self.pair.model_copy(update={"newer_paragraphs": [2]})
         selection = judgment._Selection(has_comparable_change=True, pair=pair)
         with patch.object(judgment, "_run", AsyncMock(return_value=selection)) as run:
             result = await judgment.judge_trial("AI 能辅助证明吗？", [self.older, self.newer], [])
@@ -71,15 +72,38 @@ class JudgmentTest(IsolatedAsyncioTestCase):
         self.assertEqual(run.await_count, 1)
 
     async def test_dated_event_can_support_pair_without_votes(self):
-        selection = judgment._Selection(has_comparable_change=True, pair=self.pair)
+        self.newer.text += "\n\n另一个话题。\n作者还提到，人类仍负责最后核对。"
+        pair = self.pair.model_copy(update={"newer_paragraphs": [3, 1]})
+        selection = judgment._Selection(has_comparable_change=True, pair=pair)
         summary = judgment._Summary(
             early_summary="当时模型只会处理训练过的题型。",
             late_summary="作者举例说明模型可以检查证明步骤。",
             contrast="模型可以辅助检查证明步骤。",
         )
-        with patch.object(judgment, "_run", AsyncMock(side_effect=[selection, summary])):
+        with patch.object(judgment, "_run", AsyncMock(side_effect=[selection, summary])) as run:
             result = await judgment.judge_trial("AI 能辅助证明吗？", [self.older, self.newer], [])
+        late_input = run.await_args.args[2]["late"]
+        self.assertEqual(
+            late_input["evidence"],
+            "2025 年的案例表明，模型可为研究者检查证明步骤。\n\n作者还提到，人类仍负责最后核对。",
+        )
         self.assertEqual(result.status, "ok")
         self.assertEqual(result.card.late.year, 2025)
         self.assertEqual(result.card.late.time_label, "文中事件")
         self.assertEqual(result.card.late.url, self.newer.url)
+
+    async def test_later_creation_year_can_support_pair_without_event_date(self):
+        self.newer.created_year = 2024
+        self.newer.text = "有案例表明模型可为研究者检查证明步骤。"
+        pair = self.pair.model_copy(update={"event_year": None})
+        selection = judgment._Selection(has_comparable_change=True, pair=pair)
+        summary = judgment._Summary(
+            early_summary="早期的模型只能处理训练过的题型。",
+            late_summary="较新的案例显示模型能检查证明步骤。",
+            contrast="模型已经能辅助检查证明步骤。",
+        )
+        with patch.object(judgment, "_run", AsyncMock(side_effect=[selection, summary])):
+            result = await judgment.judge_trial("AI 能辅助证明吗？", [self.older, self.newer], [])
+        self.assertEqual(result.status, "ok")
+        self.assertEqual(result.card.late.year, self.newer.year)
+        self.assertEqual(result.card.late.time_label, self.newer.time_label)

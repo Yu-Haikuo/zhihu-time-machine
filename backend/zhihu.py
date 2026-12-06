@@ -8,11 +8,12 @@ import os
 import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 
 from .models import Candidate
 
 LOCAL_CLI = Path(__file__).resolve().parents[1] / ".tools/zhihu-cli/current/zhihu-cli"
+SEARCH_URL = "https://developer.zhihu.com/api/v1/content/zhihu_search"
 TZ = timezone(timedelta(hours=8))
 ANSWER = re.compile(r"(?:/question/(\d+))?/answer/(\d+)/?")
 log = logging.getLogger("uvicorn.error")
@@ -42,6 +43,12 @@ async def _call(*args: str) -> dict:
         raise ZhihuError("知乎检索暂时不可用，请稍后重试。")
     try:
         result = json.loads(output)
+        if args[:2] == ("http", "request"):
+            result = result["body"]
+        if result["Code"] == 20001:
+            raise ZhihuError("知乎检索未授权，请检查后端的知乎 Access Secret。")
+        if result["Code"] == 30001:
+            raise ZhihuError("知乎检索达到调用限制，请稍后重试。")
         if result["Code"] != 0 or not isinstance(result["Data"]["Items"], list):
             raise ValueError
         return result["Data"]
@@ -57,15 +64,24 @@ async def _optional(*args: str) -> dict:
         return {"Items": []}
 
 
-async def _search_zhihu(query: str, index: int, required: bool) -> dict:
+async def _search_zhihu(
+    query: str, *, required: bool = False, years: tuple[int | None, int] | None = None,
+) -> dict | None:
     try:
-        log.info("知乎站内搜索 %d 关键词：%s", index, query)
-        result = await _call("search", "zhihu", "--query", query, "--count", "10")
+        log.info("知乎站内搜索：%s（年份范围：%s）", query, years or "不限")
+        if years is None:
+            result = await _call("search", "zhihu", "--query", query, "--count", "10")
+        else:
+            since, through = years
+            start = int(datetime(since, 1, 1, tzinfo=TZ).timestamp()) if since is not None else ""
+            end = int(datetime(through + 1, 1, 1, tzinfo=TZ).timestamp()) - 1
+            params = urlencode({"Query": query, "Count": 10, "SortBy": f"EditTime:asc:({start},{end})"})
+            result = await _call("http", "request", "--url", f"{SEARCH_URL}?{params}")
         count = sum(_candidate(item) is not None for item in result["Items"])
-        log.info("知乎站内搜索 %d 成功，返回 %d 条结果，其中 %d 条可作为回答候选", index, len(result["Items"]), count)
+        log.info("返回 %d 条结果，其中 %d 条可作为回答候选", len(result["Items"]), count)
         return result
     except ZhihuError as exc:
-        log.warning("知乎站内搜索 %d 失败：%s", index, exc)
+        log.warning("知乎站内搜索失败：%s", exc)
         if required:
             raise
         return None
@@ -75,19 +91,38 @@ def _plain(value: str) -> str:
     return html.unescape(re.sub(r"</?em>", "", value)).strip()
 
 
+def _year(timestamp: int | None) -> int | None:
+    if isinstance(timestamp, int) and 0 < timestamp <= datetime.now(TZ).timestamp():
+        return datetime.fromtimestamp(timestamp, TZ).year
+    return None
+
+
 def _candidate(item: dict) -> Candidate | None:
     url = item.get("Url", "")
     parts = urlsplit(url)
     match = ANSWER.fullmatch(parts.path)
     if parts.scheme != "https" or parts.netloc not in ("www.zhihu.com", "zhihu.com") or not match:
         return None
-    timestamp = item.get("EditTime")
+    edited = item.get("EditTime")
+    created = item.get("CreateTime")
+    year = _year(edited)
+    created_year = _year(created)
+    if year is not None and created_year is not None and created > edited:
+        created_year = None
     excerpt = _plain(item.get("ContentText") or "")
-    if not excerpt or not timestamp or not 0 < timestamp <= datetime.now(TZ).timestamp():
+    if not excerpt or (year is None and created_year is None):
         return None
+    if year is None or created_year == year:
+        year = created_year
+        time_label = "创建"
+    elif created_year is not None and created_year < year:
+        time_label = "更新"
+    else:
+        created_year = None
+        time_label = "发布或更新"
     return Candidate(
         id=match[2], url=url, title=_plain(item["Title"]), author=item.get("AuthorName") or "",
-        text=excerpt, year=datetime.fromtimestamp(timestamp, TZ).year, time_label="发布或更新",
+        text=excerpt, year=year, time_label=time_label, created_year=created_year,
         votes=item.get("VoteUpCount"), comments=item.get("CommentCount"),
     )
 
@@ -103,32 +138,36 @@ async def search(queries: list[str]) -> tuple[list[Candidate], list[str]]:
     for index, query in enumerate(queries, start=1):
         if index > 1:
             await asyncio.sleep(1)
-        page = await _search_zhihu(query, index, required=index == 1)
+        page = await _search_zhihu(query, required=index == 1)
         if page is None:
             continue
         for item in page["Items"]:
             if answer := _candidate(item):
                 candidates.setdefault(answer.id, answer)
 
-    # 年份只是关键词，候选日期仍以搜索结果本身的时间字段为准。
+    # Search older versions within actual date bounds. Expand the date window if needed.
     latest = max((answer.year for answer in candidates.values()), default=datetime.now(TZ).year)
     historical_query = queries[1] if len(queries) > 1 else queries[0]
-    for year in range(2012, datetime.now(TZ).year):
-        log.info("尝试历史搜索关键词年份：%d", year)
+    historical_searches = [
+        (queries[0], (None, latest - 10)),
+        (historical_query, (latest - 9, latest - 7)),
+        (historical_query, (latest - 6, latest - 1)),
+    ]
+    found_older = False
+    for index, (query, window) in enumerate(historical_searches):
+        if index == 2 and found_older:
+            break
         await asyncio.sleep(1)
-        page = await _search_zhihu(f"{historical_query} {year}年", year, required=False)
+        page = await _search_zhihu(query, years=window)
         if page is None:
             if len({answer.year for answer in candidates.values()}) < 2:
                 raise ZhihuError("历史回答检索暂时不可用或达到调用限制，请稍后重试。")
             break
-        found_older = False
+        since, through = window
         for item in page["Items"]:
-            if answer := _candidate(item):
-                candidates.setdefault(answer.id, answer)
-                found_older |= answer.year < latest
-        if found_older:
-            log.info("历史搜索找到比 %d 年更早发布或更新的回答", latest)
-            break
+            if (answer := _candidate(item)) and (since or 0) <= answer.year <= through and answer.id not in candidates:
+                candidates[answer.id] = answer
+                found_older = True
 
     answers = list(candidates.values())
     log.info("知乎回答候选去重后共 %d 条，发布或更新年份：%s", len(answers), sorted({a.year for a in answers}))

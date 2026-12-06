@@ -103,16 +103,10 @@
   font-size: 14px;
   line-height: 1.65;
 }
-.trial-preview .card-title { max-width: none; }
-.trial-preview-summary {
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
-  overflow: hidden; margin: 0 0 12px; color: #536277;
-  font-size: 13px; line-height: 1.65;
-}
-.trial-preview .card-footer { align-items: flex-start; gap: 8px; }
-.trial-preview .card-footer > span { display: grid; gap: 4px; }
-.trial-contrast { padding: 0 20px 20px; }
-.trial-contrast h3 { margin: 0 0 8px; font-size: 16px; }
+.trial-preview .card-title, .live-title, .search-bar { overflow-wrap: anywhere; }
+.tag-row { flex-wrap: wrap; }
+.answer .more-text svg { height: 13px; width: 13px; }
+.trial-contrast { position: relative; }
 .trial-share-text {
   display: block; width: 100%; min-height: 90px; resize: vertical;
   margin-top: 12px; padding: 10px; border: 1px solid #dce8f9;
@@ -395,11 +389,14 @@ trialForm.addEventListener('submit', async event => {
     trialField.reportValidity();
     return;
   }
+  await runTrial(question);
+});
+async function runTrial(question, next = entry) {
   trialRequest?.abort();
   const request = new AbortController();
   trialRequest = request;
   trialResult = {status: 'loading', question};
-  switchEntry(entry);
+  switchEntry(next);
   document.getElementById('trial-result-title')?.focus();
   try {
     const response = await fetch('/api/trial', {
@@ -420,8 +417,11 @@ trialForm.addEventListener('submit', async event => {
     if (request !== trialRequest) return;
     trialResult = {status: 'error', question};
   }
-  if (mode === 'trial' && entryPages.has(page)) renderTrialResult();
-});
+  if (mode === 'trial' && entryPages.has(page)) render();
+}
+function activeTrialCard() {
+  return mode === 'trial' && trialResult.status === 'ok' ? trialResult.card : null;
+}
 
 let saved={};try{saved=JSON.parse(localStorage.getItem('ktm-saved')||'{}')}catch(e){}let voted=false,followed=false,comments=[{name:'认真思考的知友',text:'早期讨论就把给出答案和给出可检验的证明分开了。'},{name:'小满',text:'想知道 Lean 是怎么检查这份证明的。'}];
 function track(name){if(mode==='trial')return;try{let events=JSON.parse(sessionStorage.getItem('ktm-events')||'[]');events.push({event:name,time:new Date().toISOString(),entry,type:sampleId});sessionStorage.setItem('ktm-events',JSON.stringify(events.slice(-100)))}catch(e){}}
@@ -455,12 +455,13 @@ function updateShell() {
 function switchEntry(next){entry=next;page=next;stack=[];overlay=null;expanded=false;history.replaceState(null,'',location.pathname+location.search);render();track('entry_switch')}
 function navigate(next){const scroll=app.querySelector('.scroll');stack.push({page,y:scroll?.scrollTop||0});page=next;overlay=null;render();track(next+'_view')}
 function goBack(){if(overlay){closeSheet();return}const prev=stack.pop();if(!prev){switchEntry('home');return}page=prev.page;render();if(prev)app.querySelector('.scroll')?.scrollTo(0,prev.y);if(page!=='detail'&&page!=='shared')history.replaceState(null,'',location.pathname+location.search)}
-function header(label,mode='back'){return `<header class="app-header"><button class="icon-btn" data-action="${mode==='back'?'back':'search'}" aria-label="${mode==='back'?'返回':'搜索'}">${icon(mode==='back'?'back':'search')}</button><div class="header-label">${label}</div><button class="icon-btn" data-action="share" aria-label="分享">${icon('share')}</button></header>`}
+function header(label,mode='back',shareAction='share'){return `<header class="app-header"><button class="icon-btn" data-action="${mode==='back'?'back':'search'}" aria-label="${mode==='back'?'返回':'搜索'}">${icon(mode==='back'?'back':'search')}</button><div class="header-label">${label}</div><button class="icon-btn" data-action="${shareAction}" aria-label="分享">${icon('share')}</button></header>`}
 function bottomNav(){return `<nav class="bottom-nav" aria-label="主导航"><button class="active" data-entry="home">${icon('home')}首页</button><button data-action="discover">${icon('compass')}发现</button><button data-action="messages">${icon('bell')}消息</button><button data-action="mine">${icon('user')}我的</button></nav>`}
-function homeHeader(selected){return `<nav class="home-tabs"><button data-action="unavailable-tab">关注</button><button class="${selected==='home'?'active':''}" data-entry="home">推荐</button><button class="${selected==='hot'?'active':''}" data-entry="hot">热榜</button><button data-action="unavailable-tab">想法</button><button class="icon-btn" data-action="search" aria-label="搜索">${icon('search')}</button></nav><button class="search-bar" data-action="search">${icon('search')}${sample.topic}<span>搜索</span></button>`}
-function tmCard() {
-  const s = sample;
-  return `<button class="tm-card" data-action="detail" aria-label="查看时光机详情：${esc(s.title)}"><div class="tm-card-top">${icon('clock')}知识时光机</div>${clockArt()}<div class="card-title">${s.title}</div><div class="card-footer"><span>回到 ${s.pastYear}，看看当年的思考</span>${icon('chevron')}</div></button>`;
+function homeHeader(selected){return `<nav class="home-tabs"><button data-action="unavailable-tab">关注</button><button class="${selected==='home'?'active':''}" data-entry="home">推荐</button><button class="${selected==='hot'?'active':''}" data-entry="hot">热榜</button><button data-action="unavailable-tab">想法</button><button class="icon-btn" data-action="search" aria-label="搜索">${icon('search')}</button></nav><button class="search-bar" data-action="search">${icon('search')}${activeTrialCard() ? esc(trialResult.question) : sample.topic}<span>搜索</span></button>`}
+function tmCard(card = activeTrialCard(), action = 'trial-detail', index = '') {
+  const title = card ? card.question : sample.title;
+  const year = card ? card.early.year : sample.pastYear;
+  return `<button class="tm-card${card ? ' trial-preview' : ''}" data-action="${card ? action : 'detail'}"${index !== '' ? ` data-index="${index}"` : ''} aria-label="查看时光机详情：${esc(title)}"><div class="tm-card-top">${icon('clock')}知识时光机</div>${clockArt()}<div class="card-title">${esc(title)}</div><div class="card-footer"><span>回到 ${esc(year)}，看看当年的思考</span>${icon('chevron')}</div></button>`;
 }
 function evidenceTime({year, time_label}) {
   return `${year} 年 · ${time_label}`;
@@ -473,17 +474,6 @@ function evidenceUrl({url}) {
     return '';
   }
 }
-function trialCard(card, action, index = '') {
-  return `<button class="tm-card trial-preview" data-action="${action}" data-index="${index}">
-    <div class="tm-card-top">${icon('clock')}知识时光机</div>
-    <div class="card-title">${esc(card.question)}</div>
-    <p class="trial-preview-summary">${esc(card.contrast)}</p>
-    <div class="card-footer">
-      <span><span>${esc(evidenceTime(card.early))}</span><span>${esc(evidenceTime(card.late))}</span></span>
-      ${icon('chevron')}
-    </div>
-  </button>`;
-}
 const trialStatusNotes = {
   loading: '正在查找知乎回答并核对时间依据…',
   unsupported: '目前试用版仅支持能用「是／否」回答的问题。',
@@ -492,7 +482,10 @@ const trialStatusNotes = {
   error: '查询暂时失败，请重试。',
 };
 function trialEntryPage() {
-  const {label} = entries.find(({id}) => id === entry);
+  const {label} = entries.find(({id}) => id === page);
+  const {status, message} = trialResult;
+  const note = status === 'idle' ? '输入一个能用「是／否」回答的问题，查找早期观点和新进展。'
+    : message || trialStatusNotes[status] || trialStatusNotes.error;
   return `<header class="app-header">
     <div class="header-label">${label}</div>
     <button class="icon-btn" data-action="trial-focus" aria-label="搜索">${icon('search')}</button>
@@ -501,52 +494,28 @@ function trialEntryPage() {
   <div class="scroll trial-content">
     <section class="question-head">
       <h2 class="question-title" id="trial-result-title" tabindex="-1">${esc(trialResult.question ?? '知识时光机')}</h2>
-      <p class="trial-result-note" role="status"></p>
+      <p class="trial-result-note" role="status">${esc(note)}</p>
     </section>
-    <div id="trial-card"></div>
   </div>`;
-}
-function renderTrialResult() {
-  const {status, card, message} = trialResult;
-  const note = app.querySelector('.trial-result-note');
-  note.textContent = status === 'idle' ? '输入一个能用「是／否」回答的问题，查找早期观点和新进展。'
-    : status === 'ok' ? '' : message || trialStatusNotes[status] || trialStatusNotes.error;
-  document.getElementById('trial-card').innerHTML = status === 'ok' && card
-    ? trialCard(card, 'trial-detail') : '';
 }
 function trialNode(source, current = false) {
   const url = evidenceUrl(source);
+  const summary = `<p class="node-body">${esc(source.summary)}</p>
+    <div class="quote-source">观点整理 · 参考 ${esc(source.author)}</div>`;
   return `<section class="time-node ${current ? 'now' : ''}">
     <div class="node-year"><b>${esc(source.year)} 年</b>${esc(source.time_label)}</div>
-    <div class="quote-block">
-      <h3 class="history-question">${esc(source.title)}</h3>
-      <p class="node-body">${esc(source.summary)}</p>
-      <div class="quote-source">观点整理 · 参考 ${esc(source.author)}</div>
-    </div>
+    ${current ? summary : `<div class="quote-block"><h3 class="history-question">${esc(source.title)}</h3>${summary}</div>`}
     ${url ? `<div class="evidence-pills"><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">知乎原答 ${icon('chevron')}</a></div>` : ''}
   </section>`;
 }
 function trialKey(card) {
   return JSON.stringify([card.question, card.early.url, card.late.url]);
 }
-function trialDetailPage() {
-  const card = trialSelection;
-  const isSaved = trialFavorites.some(favorite => trialKey(favorite) === trialKey(card));
-  return `<header class="app-header">
-      <button class="icon-btn" data-action="back" aria-label="返回">${icon('back')}</button>
-      <div class="header-label">知识时光机</div>
-    </header>
-    <div class="scroll trial-content">
-      <section class="detail-top">${clockArt()}<h2>${esc(card.question)}</h2>
-        ${card.hot_topic ? `<p class="detail-sub">关联热点：${esc(card.hot_topic)}</p>` : ''}
-      </section>
-      <div class="time-line">${trialNode(card.early)}${trialNode(card.late, true)}</div>
-      <section class="trial-contrast"><h3>观点对照</h3><p class="node-body">${esc(card.contrast)}</p></section>
-    </div>
-    <footer class="detail-footer">
-      <button class="secondary ${isSaved ? 'active' : ''}" data-action="trial-save" aria-pressed="${isSaved}">${icon('bookmark')}${isSaved ? '已收藏' : '收藏'}</button>
-      <button class="primary" data-action="trial-share">${icon('share')}分享这段时光</button>
-    </footer>`;
+function currentTrialSelection() {
+  return page === 'trial-detail' ? trialSelection : activeTrialCard();
+}
+function isTrialSaved(card) {
+  return trialFavorites.some(favorite => trialKey(favorite) === trialKey(card));
 }
 function trialCollectionPage() {
   return `<header class="app-header">
@@ -554,13 +523,14 @@ function trialCollectionPage() {
     <div class="header-label">我的时光收藏</div>
   </header>
   <div class="scroll trial-content">${trialFavorites.length
-    ? trialFavorites.map((card, index) => trialCard(card, 'trial-open-favorite', index)).join('')
+    ? trialFavorites.map((card, index) => tmCard(card, 'trial-open-favorite', index)).join('')
     : `<div class="empty-state">${icon('bookmark')}<br>还没有收藏</div>`}</div>`;
 }
 function toggleTrialSave() {
-  const key = trialKey(trialSelection);
+  const selected = currentTrialSelection();
+  const key = trialKey(selected);
   const index = trialFavorites.findIndex(card => trialKey(card) === key);
-  const favorites = index < 0 ? [trialSelection, ...trialFavorites]
+  const favorites = index < 0 ? [selected, ...trialFavorites]
     : trialFavorites.filter((_, favoriteIndex) => favoriteIndex !== index);
   try {
     localStorage.setItem('ktm-trial-favorites', JSON.stringify(favorites));
@@ -572,11 +542,55 @@ function toggleTrialSave() {
   app.querySelector('[data-action="trial-save"]')?.focus();
   showToast(index < 0 ? '已收藏到此浏览器' : '已取消收藏');
 }
+function liveAnswer(source) {
+  const url = evidenceUrl(source);
+  const stats = sourceStats(source);
+  return `<article class="answer">
+    <div class="answer-top">
+      <div class="avatar dark">${esc(source.author.slice(0, 1))}</div>
+      <div class="author">${esc(source.author)}<small>观点整理 · ${esc(evidenceTime(source))}</small></div>
+    </div>
+    <p class="answer-text">${esc(source.summary)}</p>
+    ${url ? `<a class="more-text" href="${esc(url)}" target="_blank" rel="noopener noreferrer">知乎原答 ${icon('external')}</a>` : ''}
+    ${stats ? `<div class="answer-meta">${esc(stats)}</div>` : ''}
+  </article>`;
+}
+function sourceStats({votes, comments}) {
+  return [votes != null ? `${votes.toLocaleString('zh-CN')} 赞同` : '',
+    comments != null ? `${comments.toLocaleString('zh-CN')} 条评论` : ''].filter(Boolean).join(' · ');
+}
+function liveQuestionFooter(card) {
+  const saved = isTrialSaved(card);
+  return `<div class="bottom-action">
+    <button class="action-item ${saved ? 'active' : ''}" data-action="trial-save" aria-label="${saved ? '取消收藏' : '收藏'}" aria-pressed="${saved}">${icon('star')}${saved ? '已收藏' : '收藏'}</button>
+    <button class="action-item" data-action="trial-share">${icon('share')}分享</button>
+  </div>`;
+}
+function liveFeedItem(card, showTimeMachine = false) {
+  const source = card.late;
+  return `<article class="feed-item">
+    <button class="feed-title live-title" data-action="question">${esc(source.title)}</button>
+    <div class="feed-author"><span class="avatar">${esc(source.author.slice(0, 1))}</span>${esc(source.author)} · 观点整理</div>
+    <p class="feed-summary">${esc(source.summary)}</p>
+    <div class="feed-meta"><span>${esc([sourceStats(source), evidenceTime(source)].filter(Boolean).join(' · '))}</span></div>
+    ${showTimeMachine ? tmCard(card) : ''}
+  </article>`;
+}
 function answerFooter(){return `<div class="bottom-action"><button class="vote ${voted?'active':''}" data-action="vote" aria-pressed="${voted}">${icon('up')}赞同 ${voted?'329':'328'}</button><button class="action-item" data-action="comments">${icon('comment')}26</button><button class="action-item ${saved[sampleId]?'active':''}" data-action="save" aria-label="${saved[sampleId]?'取消收藏':'收藏'}">${icon('star')}</button><button class="action-item" data-action="share" aria-label="分享">${icon('share')}</button></div>`}
-function questionPage(){const s=sample;return `${header('问题详情')}<div class="scroll" id="question-scroll"><section class="question-head"><div class="tag-row"><span class="tag hot">${icon('fire')}热榜 · 科技</span><span class="tag">人工智能</span><span class="tag">数学</span></div><h2 class="question-title">${s.currentQuestion}</h2><div class="question-stats"><span>1,286 人关注</span><span>268 万次浏览</span></div><div class="question-actions"><button class="small-btn white" data-action="write">${icon('edit')}写回答</button><button class="small-btn blue" data-action="follow">${icon(followed?'check':'plus')}${followed?'已关注问题':'关注问题'}</button></div></section><div class="separator"></div><article class="answer"><div class="answer-top"><div class="avatar dark">${featuredAnswer.author.slice(0,1)}</div><div class="author">${featuredAnswer.author}<small>示例答主</small></div><button class="follow" data-action="follow-author">+ 关注</button></div><p class="answer-text">${featuredAnswer.text}${expanded?`<br><br>${s.verification}`:''}</p><button class="more-text" data-action="expand">${expanded?'收起回答':'展开阅读全文'}</button><div class="answer-meta"><span>${icon('up')}328 赞同</span><span>26 条评论</span><span class="liked-count">示例回答</span></div></article>${tmCard()}<div class="separator"></div><article class="answer"><div class="answer-top"><div class="avatar">知</div><div class="author">知行之间<small>关注技术与人的关系 · 示例答主</small></div></div><p class="answer-text">形式化证明让验证工具逐步检查推导。读懂这份证明的思路，则是另一个值得讨论的问题。</p><div class="answer-meta">128 赞同 · 12 条评论</div></article></div>${answerFooter()}`}
-function feedItem(title,name,desc,{meta = '216 赞同 · 38 评论', showTimeMachine = false} = {}){return `<article class="feed-item"><button class="feed-title" data-action="question">${title}</button><div class="feed-author"><span class="avatar">${name.slice(0,1)}</span>${name} · 示例内容</div><p class="feed-summary">${desc}</p><div class="feed-meta"><span>${meta}</span><button data-action="hide-feed" aria-label="减少此类内容">×</button></div>${showTimeMachine ? tmCard() : ''}</article>`}
+function questionPage() {
+  const s = sample;
+  const card = activeTrialCard();
+  const question = card ? `<section class="question-head">
+    ${card.hot_topic ? `<div class="tag-row"><span class="tag hot">${icon('fire')}${esc(card.hot_topic)}</span></div>` : ''}
+    <h2 class="question-title live-title">${esc(trialResult.question)}</h2>
+  </section><div class="separator"></div>${liveAnswer(card.late)}${tmCard(card)}
+  <div class="separator"></div>${liveAnswer(card.early)}`
+    : `<section class="question-head"><div class="tag-row"><span class="tag hot">${icon('fire')}热榜 · 科技</span><span class="tag">人工智能</span><span class="tag">数学</span></div><h2 class="question-title">${s.currentQuestion}</h2><div class="question-stats"><span>1,286 人关注</span><span>268 万次浏览</span></div><div class="question-actions"><button class="small-btn white" data-action="write">${icon('edit')}写回答</button><button class="small-btn blue" data-action="follow">${icon(followed?'check':'plus')}${followed?'已关注问题':'关注问题'}</button></div></section><div class="separator"></div><article class="answer"><div class="answer-top"><div class="avatar dark">${featuredAnswer.author.slice(0,1)}</div><div class="author">${featuredAnswer.author}<small>示例答主</small></div><button class="follow" data-action="follow-author">+ 关注</button></div><p class="answer-text">${featuredAnswer.text}${expanded?`<br><br>${s.verification}`:''}</p><button class="more-text" data-action="expand">${expanded?'收起回答':'展开阅读全文'}</button><div class="answer-meta"><span>${icon('up')}328 赞同</span><span>26 条评论</span><span class="liked-count">示例回答</span></div></article>${tmCard()}<div class="separator"></div><article class="answer"><div class="answer-top"><div class="avatar">知</div><div class="author">知行之间<small>关注技术与人的关系 · 示例答主</small></div></div><p class="answer-text">形式化证明让验证工具逐步检查推导。读懂这份证明的思路，则是另一个值得讨论的问题。</p><div class="answer-meta">128 赞同 · 12 条评论</div></article>`;
+  return `${header('问题详情', 'back', card ? 'trial-share' : 'share')}<div class="scroll" id="question-scroll">${question}</div>${card ? liveQuestionFooter(card) : answerFooter()}`;
+}
+function feedItem(title,name,desc,{meta = '216 赞同 · 38 评论', showTimeMachine = false} = {}){return `<article class="feed-item"><button class="feed-title" data-action="${activeTrialCard() ? 'sample-feed' : 'question'}">${title}</button><div class="feed-author"><span class="avatar">${name.slice(0,1)}</span>${name} · 示例内容</div><p class="feed-summary">${desc}</p><div class="feed-meta"><span>${meta}</span><button data-action="hide-feed" aria-label="减少此类内容">×</button></div>${showTimeMachine ? tmCard() : ''}</article>`}
 function homePage(){return `${homeHeader('home')}<div class="scroll home-feed">
-  ${feedItem(sample.currentQuestion,featuredAnswer.author,featuredAnswer.text,{meta: featuredAnswer.meta, showTimeMachine: true})}
+  ${activeTrialCard() ? liveFeedItem(activeTrialCard(), true) : feedItem(sample.currentQuestion,featuredAnswer.author,featuredAnswer.text,{meta: featuredAnswer.meta, showTimeMachine: true})}
   ${feedItem('有哪些你用了很久，才发现的高效学习方法？','小满同学','把“我知道了”变成“我能说清楚”，往往就是学习真正开始的地方。',{meta: '192 赞同 · 17 评论'})}
   ${feedItem('下班后总觉得很累，怎么坚持运动？','知行之间','我后来把运动安排在体力还够的时候。工作日挑两天午休出去快走，周末有空就去游泳。这个节奏对我来说刚好，工作忙一点也能坚持。',{meta: '86 赞同 · 23 评论'})}
 </div>${bottomNav()}`}
@@ -584,7 +598,19 @@ const hotTitles=[sample.currentQuestion,'你最近发现了哪些值得长期坚
 function hotPage(){return `${homeHeader('hot')}<div class="hot-strip"><button class="active" data-hot-filter="all">全站热榜</button><button data-hot-filter="tech">科技</button><button data-hot-filter="life">生活</button><button data-hot-filter="knowledge">知识</button></div><div class="scroll" id="hot-list">${hotRows('all')}</div>${bottomNav()}`}
 function hotRows(filter) {
   const inds = filter === 'tech' ? [0,3] : filter === 'life' ? [1,4] : filter === 'knowledge' ? [2,3] : [0,1,2,3,4];
+  const card = activeTrialCard();
   return inds.map((i, idx) => {
+    if (i === 0 && card) {
+      return `<article class="hot-item">
+        <button class="hot-row" data-action="question">
+          <span class="rank top">${icon('clock')}</span>
+          <div class="hot-info live-title"><h3>${esc(card.hot_topic ?? trialResult.question)}</h3>
+            <small>${card.hot_topic ? '关联热点' : '试用问题'}</small>
+          </div>
+        </button>
+        <button class="hot-inline" data-action="trial-detail">${icon('clock')}<span>${esc(evidenceTime(card.early))} → ${esc(evidenceTime(card.late))} · 查看时光机</span>${icon('chevron')}</button>
+      </article>`;
+    }
     const row = `<span class="rank ${idx < 3 ? 'top' : ''}">${idx + 1}</span>
       <div class="hot-info"><h3>${hotTitles[i]}</h3><small>${[628,492,367,286,213][i]} 万热度${i === 0 ? ' · 热议中' : ''}</small></div>`;
     const content = i === 0
@@ -594,15 +620,29 @@ function hotRows(filter) {
     return `<article class="hot-item">${content}</article>`;
   }).join('') + `<p class="after-card" style="padding-top:18px">演示热榜 · 非实时排名</p>`;
 }
-function searchPage(){const match=sampleMatches.test(query);return `<div class="search-header"><button class="icon-btn" data-action="back" aria-label="返回">${icon('back')}</button><form class="search-form" id="search-form"><label class="search-input-wrap">${icon('search')}<input aria-label="搜索内容" value="${esc(query)}" placeholder="搜索你感兴趣的问题"></label><button type="submit">搜索</button></form></div><nav class="search-filters"><button class="active" data-search-filter="all">综合</button><button data-search-filter="question">问题</button><button data-search-filter="answer">回答</button><button data-search-filter="time">最新</button></nav><div class="scroll" id="search-results">${match?`<div class="search-intro">与“${esc(query)}”相关的演示结果</div><div class="home-feature" id="search-tm">${tmCard()}</div>${feedItem(sample.currentQuestion,featuredAnswer.author,featuredAnswer.text,{meta: featuredAnswer.meta})}${feedItem('什么是形式化证明？它如何检查数学推导？','知行之间','Lean 等证明助手会逐步检查推导，每一步都要有可验证的依据。')}`:`<div class="empty-state">${icon('search')}<br>暂未收录这个主题的演示内容<br><span style="font-size:11px">试试搜索「黎曼猜想」或「Claude」</span></div>`}</div>${bottomNav()}`}
-function detailPage(shared=false){const s=sample;return `${header('知识时光机')} ${shared?`<div class="shared-banner">你正在查看朋友分享的内容<button data-action="question">去看今天的讨论</button></div>`:''}<div class="scroll" id="detail-scroll"><section class="detail-top">${clockArt()}<h2>${s.title}</h2><p class="detail-sub">关联热点：${s.topic}的形式化证明</p></section><div class="time-line"><section class="time-node"><div class="node-year"><b>${s.pastYear}</b></div><div class="quote-block"><h3 class="history-question">${s.historyQuestion}</h3><p class="node-body">${s.historySummary}</p><div class="quote-source"><span class="avatar dark">Y</span>参考 ${s.author}（${s.authorTitle}）</div></div><div class="evidence-pills"><a href="${s.historyAnswerUrl}" target="_blank" rel="noopener noreferrer">知乎原答 ${icon('chevron')}</a></div></section><section class="time-node now"><div class="node-year"><b>${s.currentYear}</b></div><p class="node-body">${s.result}</p><div class="evidence-pills"><a href="${s.currentAnswerUrl}" target="_blank" rel="noopener noreferrer">知乎原答 ${icon('chevron')}</a></div></section></div><p class="after-card" style="padding-top:20px">过去的思考，今天的回响。</p></div><footer class="detail-footer"><button class="secondary ${saved[sampleId]?'active':''}" data-action="save" aria-label="${saved[sampleId]?'取消收藏':'收藏'}">${icon('bookmark')}${saved[sampleId]?'已收藏':'收藏'}</button><button class="primary" data-action="share">${icon('share')}分享这段时光</button></footer>`}
+function searchPage() {
+  const card = activeTrialCard();
+  const searchQuery = card ? trialResult.question : query;
+  const match = sampleMatches.test(searchQuery);
+  return `<div class="search-header"><button class="icon-btn" data-action="back" aria-label="返回">${icon('back')}</button><form class="search-form" id="search-form"><label class="search-input-wrap">${icon('search')}<input aria-label="搜索内容"${card ? ' maxlength="300" required' : ''} value="${esc(searchQuery)}" placeholder="搜索你感兴趣的问题"></label><button type="submit">搜索</button></form></div><nav class="search-filters"><button class="active" data-search-filter="all">综合</button><button data-search-filter="question">问题</button><button data-search-filter="answer">回答</button><button data-search-filter="time">最新</button></nav><div class="scroll" id="search-results">${card ? `<div class="search-intro">与“${esc(searchQuery)}”相关的试用结果</div><div class="home-feature" id="search-tm">${tmCard(card)}</div>${liveFeedItem(card)}` : match?`<div class="search-intro">与“${esc(query)}”相关的演示结果</div><div class="home-feature" id="search-tm">${tmCard()}</div>${feedItem(sample.currentQuestion,featuredAnswer.author,featuredAnswer.text,{meta: featuredAnswer.meta})}${feedItem('什么是形式化证明？它如何检查数学推导？','知行之间','Lean 等证明助手会逐步检查推导，每一步都要有可验证的依据。')}`:`<div class="empty-state">${icon('search')}<br>暂未收录这个主题的演示内容<br><span style="font-size:11px">试试搜索「黎曼猜想」或「Claude」</span></div>`}</div>${bottomNav()}`
+}
+function detailPage(shared = false, card = null) {
+  const s = sample;
+  const savedCard = card ? isTrialSaved(card) : saved[sampleId];
+  const shareAction = card ? 'trial-share' : 'share';
+  const timeline = card ? trialNode(card.early) + trialNode(card.late, true)
+    : `<section class="time-node"><div class="node-year"><b>${s.pastYear}</b></div><div class="quote-block"><h3 class="history-question">${s.historyQuestion}</h3><p class="node-body">${s.historySummary}</p><div class="quote-source"><span class="avatar dark">Y</span>参考 ${s.author}（${s.authorTitle}）</div></div><div class="evidence-pills"><a href="${s.historyAnswerUrl}" target="_blank" rel="noopener noreferrer">知乎原答 ${icon('chevron')}</a></div></section><section class="time-node now"><div class="node-year"><b>${s.currentYear}</b></div><p class="node-body">${s.result}</p><div class="evidence-pills"><a href="${s.currentAnswerUrl}" target="_blank" rel="noopener noreferrer">知乎原答 ${icon('chevron')}</a></div></section>`;
+  const subtitle = card
+    ? `<p class="node-body trial-contrast">${esc(card.contrast)}</p>${card.hot_topic ? `<p class="detail-sub">关联热点：${esc(card.hot_topic)}</p>` : ''}`
+    : `<p class="detail-sub">关联热点：${s.topic}的形式化证明</p>`;
+  return `${header('知识时光机', 'back', shareAction)} ${shared ? `<div class="shared-banner">你正在查看朋友分享的内容<button data-action="question">去看今天的讨论</button></div>` : ''}<div class="scroll${card ? ' trial-content' : ''}" id="detail-scroll"><section class="detail-top">${clockArt()}<h2>${card ? esc(card.question) : s.title}</h2>${subtitle}</section><div class="time-line">${timeline}</div>${card ? '' : `<p class="after-card" style="padding-top:20px">过去的思考，今天的回响。</p>`}</div><footer class="detail-footer"><button class="secondary ${savedCard?'active':''}" data-action="${card ? 'trial-save' : 'save'}" aria-label="${savedCard?'取消收藏':'收藏'}"${card ? ` aria-pressed="${savedCard}"` : ''}>${icon('bookmark')}${savedCard?'已收藏':'收藏'}</button><button class="primary" data-action="${shareAction}">${icon('share')}分享这段时光</button></footer>`;
+}
 function collectionPage(){return `${header('我的时光收藏')}<div class="scroll">${saved[sampleId]?`<button class="feed-item" style="width:100%;text-align:left" data-action="detail"><h3 style="font-size:17px;line-height:1.65">${sample.title}</h3><span style="font-size:11px;color:#98a6ba">${sample.pastYear} — ${sample.currentYear} · 已收藏</span></button>`:`<div class="empty-state">${icon('bookmark')}<br>把值得再读的思考留在这里<br><span style="font-size:11px">在预测详情中点击「收藏」</span></div>`}</div>${bottomNav()}`}
 function render() {
   updateShell();
-  if (mode === 'trial') {
-    app.innerHTML = page === 'trial-detail' ? trialDetailPage()
+  if (mode === 'trial' && (page === 'trial-detail' || page === 'trial-collection' || !activeTrialCard())) {
+    app.innerHTML = page === 'trial-detail' ? detailPage(false, trialSelection)
       : page === 'trial-collection' ? trialCollectionPage() : trialEntryPage();
-    if (entryPages.has(page)) renderTrialResult();
     return;
   }
   app.innerHTML = page === 'question' ? questionPage() : page === 'home' ? homePage()
@@ -628,7 +668,7 @@ function trialShareText(card) {
   return [`知识时光机 · ${card.question}`, ...sources, card.contrast].join('\n\n');
 }
 function openTrialShare() {
-  const card = trialSelection;
+  const card = currentTrialSelection();
   overlay = 'trial-share';
   const root = document.createElement('div');
   root.className = 'overlay';
@@ -674,23 +714,23 @@ app.addEventListener('click', event => {
   if (mode !== 'trial') return;
   const button = event.target.closest('[data-action]');
   if (!button) return;
-  event.stopPropagation();
   switch (button.dataset.action) {
     case 'trial-focus': trialField.focus(); break;
     case 'trial-detail': trialSelection = trialResult.card; navigate('trial-detail'); break;
     case 'trial-open-favorite': trialSelection = trialFavorites[button.dataset.index]; navigate('trial-detail'); break;
+    case 'mine':
     case 'trial-collection': navigate('trial-collection'); break;
+    case 'sample-feed': showToast('这条为示例推荐'); break;
     case 'trial-save': toggleTrialSave(); break;
     case 'trial-share': openTrialShare(); break;
     case 'trial-native-share':
     case 'trial-copy': shareTrialResult(button.dataset.action); break;
-    case 'back': goBack(); break;
-    case 'close-sheet': closeSheet(); break;
-    case 'dismiss-sheet': if (event.target === button) closeSheet(); break;
+    default: return;
   }
+  event.stopPropagation();
 });
-document.addEventListener('click',event=>{const button=event.target.closest('button,[data-action]');if(!button)return;if(button.dataset.entry){switchEntry(button.dataset.entry);return}if(button.dataset.hotFilter){document.querySelectorAll('[data-hot-filter]').forEach(e=>e.classList.toggle('active',e===button));document.getElementById('hot-list').innerHTML=hotRows(button.dataset.hotFilter);return}if(button.dataset.searchFilter){document.querySelectorAll('[data-search-filter]').forEach(e=>e.classList.toggle('active',e===button));const tm=document.getElementById('search-tm');if(tm)tm.classList.toggle('hidden',button.dataset.searchFilter==='answer'||button.dataset.searchFilter==='question');showToast(button.dataset.searchFilter==='time'?'已按示例发布时间展示':'已切换结果类型');return}const action=button.dataset.action;switch(action){case 'question':navigate('question');break;case 'detail':navigate('detail');track('recommendation_click');break;case 'back':goBack();break;case 'expand':scrollPreserve(()=>expanded=!expanded);break;case 'save':toggleSave();break;case 'vote':scrollPreserve(()=>voted=!voted);showToast(voted?'已赞同':'已取消赞同');break;case 'follow':scrollPreserve(()=>followed=!followed);showToast(followed?'已关注这个问题':'已取消关注');break;case 'follow-author':button.textContent=button.textContent.includes('+')?'已关注':'+ 关注';break;case 'share':openSheet('share');break;case 'close-sheet':closeSheet();break;case 'dismiss-sheet':if(event.target===button)closeSheet();break;case 'copy':copyLink();break;case 'copy-wechat':copyLink(true);break;case 'download':downloadPoster();break;case 'shared-preview':closeSheet();navigate('shared');history.replaceState(null,'','#/shared/'+sampleId);break;case 'comments':openSheet('comments');break;case 'search':navigate('search');app.querySelector('input')?.focus();break;case 'mine':overlay=null;navigate('collection');break;case 'discover':switchEntry('hot');showToast('从热榜发现正在发生的讨论');break;case 'unavailable-tab':showToast('当前为演示账号，试试推荐或热榜');break;case 'messages':showToast('暂无新消息');break;case 'write':showToast('本原型聚焦阅读与发现，暂未开放写回答');break;case 'hide-feed':button.closest('.feed-item')?.remove();showToast('已减少此类内容');break;}});
-document.addEventListener('submit',event=>{if(event.target.id==='search-form'){event.preventDefault();query=event.target.querySelector('input').value.trim();render();track('search_submit')}if(event.target.id==='comment-form'){event.preventDefault();const input=event.target.querySelector('input'),text=input.value.trim();if(text){comments.push({name:'我',text});renderSheet();showToast('评论已添加，仅当前演示可见')}}});
+document.addEventListener('click',event=>{const button=event.target.closest('button,[data-action]');if(!button)return;if(button.dataset.entry){switchEntry(button.dataset.entry);return}if(button.dataset.hotFilter){document.querySelectorAll('[data-hot-filter]').forEach(e=>e.classList.toggle('active',e===button));document.getElementById('hot-list').innerHTML=hotRows(button.dataset.hotFilter);return}if(button.dataset.searchFilter){document.querySelectorAll('[data-search-filter]').forEach(e=>e.classList.toggle('active',e===button));const tm=document.getElementById('search-tm');if(tm)tm.classList.toggle('hidden',button.dataset.searchFilter==='answer'||button.dataset.searchFilter==='question');showToast(button.dataset.searchFilter==='time' && mode==='demo'?'已按示例发布时间展示':'已切换结果类型');return}const action=button.dataset.action;switch(action){case 'question':navigate('question');break;case 'detail':navigate('detail');track('recommendation_click');break;case 'back':goBack();break;case 'expand':scrollPreserve(()=>expanded=!expanded);break;case 'save':toggleSave();break;case 'vote':scrollPreserve(()=>voted=!voted);showToast(voted?'已赞同':'已取消赞同');break;case 'follow':scrollPreserve(()=>followed=!followed);showToast(followed?'已关注这个问题':'已取消关注');break;case 'follow-author':button.textContent=button.textContent.includes('+')?'已关注':'+ 关注';break;case 'share':openSheet('share');break;case 'close-sheet':closeSheet();break;case 'dismiss-sheet':if(event.target===button)closeSheet();break;case 'copy':copyLink();break;case 'copy-wechat':copyLink(true);break;case 'download':downloadPoster();break;case 'shared-preview':closeSheet();navigate('shared');history.replaceState(null,'','#/shared/'+sampleId);break;case 'comments':openSheet('comments');break;case 'search':navigate('search');app.querySelector('input')?.focus();break;case 'mine':overlay=null;navigate('collection');break;case 'discover':switchEntry('hot');showToast('从热榜发现正在发生的讨论');break;case 'unavailable-tab':showToast('当前为演示账号，试试推荐或热榜');break;case 'messages':showToast('暂无新消息');break;case 'write':showToast('本原型聚焦阅读与发现，暂未开放写回答');break;case 'hide-feed':button.closest('.feed-item')?.remove();showToast('已减少此类内容');break;}});
+document.addEventListener('submit',event=>{if(event.target.id==='search-form'){event.preventDefault();const value=event.target.querySelector('input').value.trim();if(mode==='trial'){if(value){trialField.value=value;runTrial(value,'search')}return}query=value;render();track('search_submit')}if(event.target.id==='comment-form'){event.preventDefault();const input=event.target.querySelector('input'),text=input.value.trim();if(text){comments.push({name:'我',text});renderSheet();showToast('评论已添加，仅当前演示可见')}}});
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeSheet()});
 function readRoute(){if(mode==='demo'&&(location.hash==='#/shared/'+sampleId||location.hash==='#/shared/foreseen')){page='shared';entry='question';stack=[];render();track('shared_visit')}}
 function fitDevice(){document.documentElement.style.setProperty('--device-zoom',Math.min(1,Math.max(.55,(window.innerHeight-126)/800)).toFixed(3))}window.addEventListener('resize',fitDevice);fitDevice();window.addEventListener('hashchange',readRoute);render();readRoute();
