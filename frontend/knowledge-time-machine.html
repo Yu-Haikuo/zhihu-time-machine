@@ -503,7 +503,7 @@ function trialNode(source, current = false) {
   const summary = `<p class="node-body">${esc(source.summary)}</p>
     <div class="quote-source">观点整理 · 参考 ${esc(source.author)}</div>`;
   return `<section class="time-node ${current ? 'now' : ''}">
-    <div class="node-year"><b>${esc(source.year)} 年</b>${esc(source.time_label)}</div>
+    <div class="node-year"><b>${esc(source.year)} 年</b>${source.time_label === '创建' ? '' : esc(source.time_label)}</div>
     ${current ? summary : `<div class="quote-block"><h3 class="history-question">${esc(source.title)}</h3>${summary}</div>`}
     ${url ? `<div class="evidence-pills"><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">知乎原答 ${icon('chevron')}</a></div>` : ''}
   </section>`;
