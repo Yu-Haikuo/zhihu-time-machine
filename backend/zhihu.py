@@ -59,6 +59,7 @@ async def _optional(*args: str) -> dict:
 
 async def _search_zhihu(query: str, index: int, required: bool) -> dict:
     try:
+        log.info("知乎站内搜索 %d 关键词：%s", index, query)
         result = await _call("search", "zhihu", "--query", query, "--count", "10")
         count = sum(_candidate(item) is not None for item in result["Items"])
         log.info("知乎站内搜索 %d 成功，返回 %d 条结果，其中 %d 条可作为回答候选", index, len(result["Items"]), count)
@@ -99,11 +100,10 @@ async def search(queries: list[str]) -> tuple[list[Candidate], list[str]]:
     queries = list(dict.fromkeys(queries))[:3]
     candidates: dict[str, Candidate] = {}
     # The original query is required. Expansion and popularity are supplemental.
-    first = await _search_zhihu(queries[0], 1, required=True)
-    extra = await asyncio.gather(*(
-        _search_zhihu(q, index, required=False) for index, q in enumerate(queries[1:], start=2)
-    ))
-    for page in [first, *extra]:
+    for index, query in enumerate(queries, start=1):
+        if index > 1:
+            await asyncio.sleep(1)
+        page = await _search_zhihu(query, index, required=index == 1)
         if page is None:
             continue
         for item in page["Items"]:
@@ -115,6 +115,7 @@ async def search(queries: list[str]) -> tuple[list[Candidate], list[str]]:
     historical_query = queries[1] if len(queries) > 1 else queries[0]
     for year in range(2012, datetime.now(TZ).year):
         log.info("尝试历史搜索关键词年份：%d", year)
+        await asyncio.sleep(1)
         page = await _search_zhihu(f"{historical_query} {year}年", year, required=False)
         if page is None:
             if len({answer.year for answer in candidates.values()}) < 2:

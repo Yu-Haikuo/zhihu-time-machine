@@ -1,9 +1,15 @@
 import asyncio
 from datetime import datetime
+from unittest.mock import AsyncMock
 
 import pytest
 
 from . import zhihu
+
+
+@pytest.fixture(autouse=True)
+def skip_search_delays(monkeypatch):
+    monkeypatch.setattr(zhihu.asyncio, "sleep", AsyncMock())
 
 
 def test_search_uses_only_zhihu_results_and_deduplicates(monkeypatch, caplog):
@@ -75,3 +81,33 @@ def test_historical_search_failure_is_reported_when_years_are_missing(monkeypatc
     monkeypatch.setattr(zhihu, "_call", call)
     with pytest.raises(zhihu.ZhihuError, match="历史回答检索"):
         asyncio.run(zhihu.search(["新能源车能取代燃油车吗？"]))
+
+
+def test_one_second_between_searches_including_historical(monkeypatch):
+    events = []
+
+    async def sleep(seconds):
+        events.append(("wait", seconds))
+
+    async def call(*args):
+        if args[:2] != ("search", "zhihu"):
+            return {"Items": []}
+        query = args[3]
+        events.append(("search", query))
+        year = 2018 if "2012年" in query else 2025
+        return {"Items": [{
+            "Title": "新能源车能取代燃油车吗？",
+            "ContentText": "续航和价格影响普及。",
+            "Url": f"https://www.zhihu.com/answer/{year}",
+            "EditTime": int(datetime(year, 6, 1, tzinfo=zhihu.TZ).timestamp()),
+        }]}
+
+    monkeypatch.setattr(zhihu.asyncio, "sleep", sleep)
+    monkeypatch.setattr(zhihu, "_call", call)
+    asyncio.run(zhihu.search(["新能源车能取代燃油车吗？", "新能源车取代燃油车", "电动车替代燃油车"]))
+    assert events == [
+        ("search", "新能源车能取代燃油车吗？"), ("wait", 1),
+        ("search", "新能源车取代燃油车"), ("wait", 1),
+        ("search", "电动车替代燃油车"), ("wait", 1),
+        ("search", "新能源车取代燃油车 2012年"),
+    ]
