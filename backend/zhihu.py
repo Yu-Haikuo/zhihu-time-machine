@@ -67,7 +67,7 @@ async def _search_zhihu(query: str, index: int, required: bool) -> dict:
         log.warning("知乎站内搜索 %d 失败：%s", index, exc)
         if required:
             raise
-        return {"Items": []}
+        return None
 
 
 def _plain(value: str) -> str:
@@ -104,9 +104,30 @@ async def search(queries: list[str]) -> tuple[list[Candidate], list[str]]:
         _search_zhihu(q, index, required=False) for index, q in enumerate(queries[1:], start=2)
     ))
     for page in [first, *extra]:
+        if page is None:
+            continue
         for item in page["Items"]:
             if answer := _candidate(item):
                 candidates.setdefault(answer.id, answer)
+
+    # 年份只是关键词，候选日期仍以搜索结果本身的时间字段为准。
+    latest = max((answer.year for answer in candidates.values()), default=datetime.now(TZ).year)
+    historical_query = queries[1] if len(queries) > 1 else queries[0]
+    for year in range(2012, datetime.now(TZ).year):
+        log.info("尝试历史搜索关键词年份：%d", year)
+        page = await _search_zhihu(f"{historical_query} {year}年", year, required=False)
+        if page is None:
+            if len({answer.year for answer in candidates.values()}) < 2:
+                raise ZhihuError("历史回答检索暂时不可用或达到调用限制，请稍后重试。")
+            break
+        found_older = False
+        for item in page["Items"]:
+            if answer := _candidate(item):
+                candidates.setdefault(answer.id, answer)
+                found_older |= answer.year < latest
+        if found_older:
+            log.info("历史搜索找到比 %d 年更早发布或更新的回答", latest)
+            break
 
     answers = list(candidates.values())
     log.info("知乎回答候选去重后共 %d 条，发布或更新年份：%s", len(answers), sorted({a.year for a in answers}))
