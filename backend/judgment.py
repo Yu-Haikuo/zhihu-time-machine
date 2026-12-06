@@ -118,7 +118,7 @@ async def _run(instructions: str, output_type: type[_Output], data: object) -> _
         result = await Runner.run(
             agent,
             json.dumps(data, ensure_ascii=False),
-            run_config=RunConfig(tracing_disabled=True),
+            run_config=RunConfig(tracing_disabled=False),
         )
         return result.final_output_as(output_type, raise_if_incorrect_type=True)
     except (AgentsException, OpenAIError, TypeError) as exc:
