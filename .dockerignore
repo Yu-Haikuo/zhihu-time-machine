@@ -1,0 +1,10 @@
+.git
+**/.env
+**/.env.*
+.venv
+.tools
+.shared-cards
+.pytest_cache
+**/__pycache__
+**/.DS_Store
+backend/test_*.py
