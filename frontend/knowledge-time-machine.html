@@ -704,7 +704,15 @@ function render() {
 function showToast(message){app.querySelector('.toast')?.remove();const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=message;app.appendChild(t);clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.remove(),2700)}
 function toggleSave(){saved[sampleId]=!saved[sampleId];try{localStorage.setItem('ktm-saved',JSON.stringify(saved))}catch(e){}const pos=app.querySelector('.scroll')?.scrollTop||0;render();app.querySelector('.scroll')?.scrollTo(0,pos);showToast(saved[sampleId]?'已收藏到「我的时光收藏」':'已取消收藏');track(saved[sampleId]?'save':'unsave')}
 function shareUrl(){const u=new URL(location.href);u.hash='/shared/'+sampleId;return u.href}
-function sharePoster(){return `<div class="share-poster"><div class="poster-hero"><div class="poster-brand">${icon('clock')}知识时光机</div>${clockArt()}<h3 class="poster-title">${sample.title}</h3><div class="poster-years"><b>${sample.pastYear}</b><span class="poster-line"></span><b>${sample.currentYear}</b></div></div><div class="poster-body"><p>${sample.historySummary}</p><div class="poster-credit">观点整理 · 参考 ${sample.author}（${sample.authorTitle}）</div><div class="poster-conclusion">${sample.result}</div></div><div class="poster-bottom"><span class="zhihu">知乎</span><span>让今天的问题，遇见过去的远见。</span></div></div>`}
+function sharePoster(card = null){
+  const title = card ? card.question : sample.title;
+  const earlyYear = card ? card.early.year : sample.pastYear;
+  const lateYear = card ? card.late.year : sample.currentYear;
+  const earlySummary = card ? card.early.summary : sample.historySummary;
+  const credit = card ? card.early.author : `${sample.author}（${sample.authorTitle}）`;
+  const lateSummary = card ? card.late.summary : sample.result;
+  return `<div class="share-poster"><div class="poster-hero"><div class="poster-brand">${icon('clock')}知识时光机</div>${clockArt()}<h3 class="poster-title">${esc(title)}</h3><div class="poster-years"><b>${esc(earlyYear)}</b><span class="poster-line"></span><b>${esc(lateYear)}</b></div></div><div class="poster-body"><p>${esc(earlySummary)}</p>${credit ? `<div class="poster-credit">观点整理 · 参考 ${esc(credit)}</div>` : ''}<div class="poster-conclusion">${esc(lateSummary)}</div></div><div class="poster-bottom"><span class="zhihu">知乎</span><span>让今天的问题，遇见过去的远见。</span></div></div>`;
+}
 function openSheet(kind){overlay=kind;renderSheet();track(kind+'_open')}
 function closeSheet(){overlay=null;app.querySelector('.overlay')?.remove()}
 function renderSheet(){app.querySelector('.overlay')?.remove();const root=document.createElement('div');root.className='overlay';root.dataset.action='dismiss-sheet';root.innerHTML=`<section class="sheet" role="dialog" aria-modal="true" aria-label="${overlay==='share'?'分享卡片':'评论'}"><div class="sheet-handle"></div><div class="sheet-head"><h3>${overlay==='share'?'分享这段时光':'一起聊聊这段思考'}</h3><button data-action="close-sheet" aria-label="关闭">${icon('close')}</button></div>${overlay==='share'?`${sharePoster()}<div class="share-options"><button data-action="copy-wechat"><span class="share-icon green">${icon('wechat')}</span>微信分享</button><button data-action="download"><span class="share-icon">${icon('download')}</span>保存图片</button><button data-action="copy"><span class="share-icon">${icon('link')}</span>复制链接</button><button data-action="shared-preview"><span class="share-icon">${icon('globe')}</span>访客预览</button></div><div id="link-feedback"></div><button class="sheet-cancel" data-action="close-sheet">取消</button>`:`<div class="comments">${comments.map(c=>`<div class="comment"><div class="avatar">${esc(c.name.slice(0,1))}</div><div class="comment-content"><b>${esc(c.name)}</b>${esc(c.text)}</div></div>`).join('')}</div><form class="comment-form" id="comment-form"><input aria-label="评论内容" placeholder="写下你的想法…" maxlength="200" required><button type="submit">发送</button></form><p class="share-notice" style="margin-top:13px">演示评论仅保留在当前页面，不会发布到知乎</p>`}</section>`;app.appendChild(root);root.querySelector('button')?.focus()}
@@ -715,47 +723,44 @@ async function downloadPoster(){await document.fonts.ready;const canvas=document
 function scrollPreserve(action){const y=app.querySelector('.scroll')?.scrollTop||0;action();render();app.querySelector('.scroll')?.scrollTo(0,y)}
 function trialShareText(card) {
   const sources = [card.early, card.late].map(source =>
-    [evidenceTime(source), `${source.title} · ${source.author}`, source.summary, evidenceUrl(source)].filter(Boolean).join('\n'));
+    [source.time_label === '创建' ? `${source.year} 年` : evidenceTime(source), `${source.title} · ${source.author}`, source.summary, evidenceUrl(source)].filter(Boolean).join('\n'));
   return [`知识时光机 · ${card.question}`, ...sources, card.contrast].join('\n\n');
 }
 function openTrialShare() {
   const card = currentTrialSelection();
   overlay = 'trial-share';
+  app.querySelector('.overlay')?.remove();
   const root = document.createElement('div');
   root.className = 'overlay';
   root.dataset.action = 'dismiss-sheet';
   root.innerHTML = `<section class="sheet trial-content" role="dialog" aria-modal="true" aria-label="分享卡片">
     <div class="sheet-handle"></div>
     <div class="sheet-head"><h3>分享这段时光</h3><button data-action="close-sheet" aria-label="关闭">${icon('close')}</button></div>
-    <div class="share-poster">
-      <div class="poster-hero">
-        <div class="poster-brand">${icon('clock')}知识时光机</div>
-        <h3 class="poster-title">${esc(card.question)}</h3>
-        <div class="poster-years"><span>${esc(evidenceTime(card.early))}</span><span class="poster-line"></span><span>${esc(evidenceTime(card.late))}</span></div>
-      </div>
-      <div class="poster-body"><p>${esc(card.contrast)}</p></div>
-    </div>
-    <textarea class="trial-share-text" aria-label="分享文字与知乎原答链接" readonly></textarea>
+    ${sharePoster(card)}
     <div class="share-options">
-      ${navigator.share ? `<button data-action="trial-native-share"><span class="share-icon">${icon('share')}</span>系统分享</button>` : ''}
+      <button data-action="trial-share-placeholder"><span class="share-icon green">${icon('wechat')}</span>微信分享</button>
+      <button data-action="trial-share-placeholder"><span class="share-icon">${icon('download')}</span>保存图片</button>
       <button data-action="trial-copy"><span class="share-icon">${icon('link')}</span>复制文字与链接</button>
+      <button data-action="trial-share-placeholder"><span class="share-icon">${icon('globe')}</span>访客预览</button>
     </div>
+    <div id="trial-share-fallback"></div>
+    <button class="sheet-cancel" data-action="close-sheet">取消</button>
   </section>`;
-  root.querySelector('textarea').value = trialShareText(card);
   app.appendChild(root);
   root.querySelector('button').focus();
 }
-async function shareTrialResult(action) {
-  const field = app.querySelector('.trial-share-text');
+async function shareTrialResult() {
+  const text = trialShareText(currentTrialSelection());
+  const root = app.querySelector('.overlay');
   try {
-    if (action === 'trial-native-share') {
-      await navigator.share({text: field.value});
-    } else {
-      await navigator.clipboard.writeText(field.value);
-      if (field.isConnected) showToast('已复制卡片文字与知乎原答链接');
-    }
-  } catch (error) {
-    if (error.name === 'AbortError' || !field.isConnected) return;
+    await navigator.clipboard.writeText(text);
+    if (root.isConnected) showToast('已复制卡片文字与知乎原答链接');
+  } catch {
+    if (!root.isConnected) return;
+    const fallback = root.querySelector('#trial-share-fallback');
+    fallback.innerHTML = '<textarea class="trial-share-text" aria-label="分享文字与知乎原答链接" readonly></textarea>';
+    const field = fallback.querySelector('textarea');
+    field.value = text;
     field.focus();
     field.select();
     showToast('可手动复制已选中的分享文字');
@@ -774,8 +779,8 @@ app.addEventListener('click', event => {
     case 'sample-feed': showToast('这条为示例推荐'); break;
     case 'trial-save': toggleTrialSave(); break;
     case 'trial-share': openTrialShare(); break;
-    case 'trial-native-share':
-    case 'trial-copy': shareTrialResult(button.dataset.action); break;
+    case 'trial-copy': shareTrialResult(); break;
+    case 'trial-share-placeholder': showToast('该功能暂未开放'); break;
     default: return;
   }
   event.stopPropagation();
